@@ -42,6 +42,7 @@
           </form>
         </section>
         <div class="login-secure"><span aria-hidden="true">▣</span> Admin access is restricted to authorized accounts.</div>
+        <button class="secondary-button demo-login-button" id="enter-demo-mode" type="button" hidden>Enter Demo Mode</button>
         <button class="preview-link" id="back-to-login" type="button" hidden>Back to sign in</button>
       </section>
       <p class="login-footer">Sport Buddy Admin <span>•</span> Community starts with a game.</p>
@@ -87,6 +88,7 @@
             <span class="date-chip"><span class="date-icon">◷</span><span id="today-label">Today</span></span>
             <button class="icon-button notification-button" type="button" aria-label="Notifications">♧<i></i></button>
             <span class="avatar avatar-admin top-avatar" id="top-avatar" aria-hidden="true">SB</span>
+            <button class="secondary-button sign-out-button" id="reset-demo-data" type="button" hidden>Reset demo</button>
             <button class="secondary-button sign-out-button" id="sign-out" type="button">Sign out</button>
           </div>
         </header>
@@ -157,7 +159,7 @@
                   <div><h2>Community activity</h2><p class="panel-subtitle">Players joining over time</p></div>
                   <button class="period-button" type="button">This week <span aria-hidden="true">⌄</span></button>
                 </div>
-                <div class="chart-summary"><strong id="chart-total">300</strong><span class="trend-up">Demo</span><small>players joined</small></div>
+                <div class="chart-summary"><strong id="chart-total">0</strong><span class="trend-up">Live</span><small>players joined</small></div>
                 <div class="chart" role="img" aria-label="Bar chart showing community activity from Monday to Sunday, with the highest activity on Saturday">
                   <div class="chart-grid"><i></i><i></i><i></i><i></i></div>
                   <div class="chart-bars">
@@ -170,7 +172,7 @@
                     <div class="chart-column"><span class="bar" style="--bar:68%"></span><small>Sun</small></div>
                   </div>
                 </div>
-                <div class="chart-legend"><span><i></i>Players joined</span><span>Sample dashboard data</span></div>
+                <div class="chart-legend"><span><i></i>Players joined</span><span>Activity sign-ups</span></div>
               </article>
 
               <article class="panel sports-panel" id="sports">

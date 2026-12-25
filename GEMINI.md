@@ -8,7 +8,7 @@
 - **Authoritative Docs:**
   - [PRD.md](PRD.md) — Functional specs, data models, Supabase extension notes, and architecture update for the Flutter User Mobile App (`sport_buddy_app/`).
   - [DESIGN.md](DESIGN.md) — Sporty Pastel Neo-Brutalism design tokens, typography, shadows, and Light/Dark mode rules.
-  - [README-TRANSFER.md](Sport-Buddy-Project-transfer/README-TRANSFER.md) — Setup and boundaries for the friend's Vite + Supabase web admin prototype (do not modify unless asked).
+  - [README-TRANSFER.md](Sport-Buddy-Project-transfer/README-TRANSFER.md) — Setup instructions for the Vite + Supabase web admin app.
   - [user_app_extension.sql](supabase/user_app_extension.sql) — Additive, idempotent Supabase SQL migration for User Mobile App features.
 - **UI Language:** English UI with Malaysian seed data (Shah Alam, Melaka, Kuala Lumpur). Do not enforce bilingual `en.json`/`ms.json` dictionaries unless explicitly requested.
 
@@ -21,9 +21,10 @@
   - Sports categories are loaded **dynamically** from `public.sports_categories` (currently 6: `Pickleball`, `Padel`, `Tennis`, `Badminton`, `Futsal`, `Running`).
 - **Supabase Extension (`supabase/`):**
   - `supabase/user_app_extension.sql` — additive schema, RLS policies (including split anon/authenticated Storage SELECT, suspended-user blocks, member re-join, active-sport & future-date activity creation checks, strict DM `thread_key` regex), capacity lock triggers, private `activity-photos` Storage bucket (signed URLs), scoped `get_activity_signup_counts()`, `activity_comments`, `community_messages`, and `get_community_messages` RPC.
-- **Web Admin Transfer (`Sport-Buddy-Project-transfer/`):**
-  - Friend's Vite (`^8.4.4`) + `@supabase/supabase-js` (`^2.120.1`) admin dashboard (`index.html`, `app.js`, `styles.css`, `supabase-client.js`, `supabase/`). Leave untouched unless explicitly requested.
-  - Run locally with `npm.cmd run dev` inside `Sport-Buddy-Project-transfer/`.
+- **Web Admin (`Sport-Buddy-Project-transfer/`):**
+  - Vite (`^8.4.4`) + `@supabase/supabase-js` (`^2.120.1`) modular ES admin dashboard (`index.html`, `app.js`, `styles.css`, `supabase-client.js`, `src/state.js`, `src/demo-data.js`, `src/utils.js`, `src/api.js`, `src/views/*.js`, `supabase/`).
+  - Live Supabase mode wires all 6 views (Dashboard, Activities, Sports Categories CRUD, Users suspend/restore, Photo Review via `get_photo_feed()` + private `activity-photos` signed URLs, Reports with CSV export + printable HTML) with zero sample-row mixing; explicit Demo Mode is available only when `.env.local` is unconfigured.
+  - Run locally with `npm.cmd install` then `npm.cmd run dev` inside `Sport-Buddy-Project-transfer/`.
 - **Root Static Docs (`index.html`, `PRD.md`, `DESIGN.md`, `RULES.md`):**
   - Static landing page (`index.html`) + authoritative specifications.
 
@@ -39,7 +40,7 @@
   - Do NOT add weather widgets or OpenWeather API.
 - **Supabase Security (`sport_buddy_app/` & `Sport-Buddy-Project-transfer/`):**
   - Never commit or expose `.env`, `.env.local`, or secret/service-role keys in client code; pass keys via `--dart-define` (Flutter) or `.env.local` (Vite).
-  - Keep `Sport-Buddy-Project-transfer/` untouched; coordinate with Admin before running `supabase/user_app_extension.sql` against the live project.
+  - Coordinate with Admin before running `supabase/user_app_extension.sql` against the live project.
 
 ## 4. Continuous Doc Review, Sync & Workspace State
 
