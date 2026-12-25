@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff8fb" />
+    <title>Sport Buddy Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main class="login-screen" id="login-screen">
+      <section class="login-card" aria-labelledby="login-title">
+        <a class="brand login-brand" href="#login" aria-label="Sport Buddy admin sign in">
+          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <span>sport buddy<small>ADMIN STUDIO</small></span>
+        </a>
+        <p class="eyebrow login-eyebrow"><span class="eyebrow-star">✦</span> ADMIN WORKSPACE</p>
+        <h1 id="login-title">Welcome back</h1>
+        <p class="login-intro">Sign in to manage your Sport Buddy community.</p>
+        <form id="login-form">
+          <label class="login-label" for="login-email">Email address</label>
+          <input class="login-input" id="login-email" name="email" type="email" autocomplete="username" placeholder="admin@example.com" required />
+          <label class="login-label password-label" for="login-password">Password</label>
+          <input class="login-input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+          <div class="login-options" id="login-options"><label><input type="checkbox" id="show-password" /> Show password</label><a href="#forgot-password" id="forgot-password">Forgot password?</a></div>
+          <p class="login-message" id="login-message" role="status" aria-live="polite" hidden></p>
+          <button class="primary-button login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <section id="reset-password-panel" hidden>
+          <p class="login-intro">Choose a new password for your administrator account.</p>
+          <form id="update-password-form">
+            <label class="login-label" for="new-password">New password</label>
+            <input class="login-input" id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+            <label class="login-label password-label" for="confirm-password">Confirm new password</label>
+            <input class="login-input" id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+            <p class="login-message" id="reset-message" role="status" aria-live="polite" hidden></p>
+            <button class="primary-button login-submit" type="submit">Save new password <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+        <div class="login-secure"><span aria-hidden="true">▣</span> Admin access is restricted to authorized accounts.</div>
+        <button class="preview-link" id="back-to-login" type="button" hidden>Back to sign in</button>
+      </section>
+      <p class="login-footer">Sport Buddy Admin <span>•</span> Community starts with a game.</p>
+    </main>
+
+    <div class="app-shell" id="admin-app" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#top" aria-label="Sport Buddy admin home">
+          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <span>sport buddy<small>ADMIN STUDIO</small></span>
+        </a>
+
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <button class="nav-link active" type="button" data-view="dashboard" aria-current="page" aria-label="Dashboard"><span class="nav-icon">◫</span>Dashboard</button>
+          <button class="nav-link" type="button" data-view="activities" aria-label="Activities"><span class="nav-icon">◷</span>Activities<span class="nav-count" id="nav-activity-count">30</span></button>
+          <button class="nav-link" type="button" data-view="sports" aria-label="Sports categories"><span class="nav-icon">✳</span>Sports categories</button>
+          <button class="nav-link" type="button" data-view="users" aria-label="Users"><span class="nav-icon">♙</span>Users</button>
+          <button class="nav-link" type="button" data-view="photos" aria-label="Photo review"><span class="nav-icon">▧</span>Photo review<span class="nav-dot" id="nav-photo-dot" aria-label="Needs review"></span></button>
+          <button class="nav-link" type="button" data-view="reports" aria-label="Reports"><span class="nav-icon">▥</span>Reports</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-spark">✦</span>
+            <strong>Keep the community moving</strong>
+            <p>Fresh activities make it easier for players to find their people.</p>
+          <a href="#activities" data-view-link="activities">Add an activity <span aria-hidden="true">↗</span></a>
+          </div>
+          <button class="profile-switcher" type="button" aria-label="Administrator account">
+            <span class="avatar avatar-admin" id="sidebar-avatar">SB</span>
+            <span class="profile-copy"><strong id="sidebar-admin-name">Sport Buddy Admin</strong><small>Administrator</small></span>
+            <span class="profile-more" aria-hidden="true">···</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content" id="dashboard">
+        <header class="topbar">
+          <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="date-chip"><span class="date-icon">◷</span><span id="today-label">Today</span></span>
+            <button class="icon-button notification-button" type="button" aria-label="Notifications">♧<i></i></button>
+            <span class="avatar avatar-admin top-avatar" id="top-avatar" aria-hidden="true">SB</span>
+            <button class="secondary-button sign-out-button" id="sign-out" type="button">Sign out</button>
+          </div>
+        </header>
+
+        <div class="page-wrap" id="dashboard-view">
+          <section class="welcome-row">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-star">✦</span> <span id="welcome-date">TODAY</span></p>
+              <h1><span id="greeting">Welcome</span>, <span id="admin-name">Sport Buddy Admin</span> <span class="wave" aria-hidden="true">✦</span></h1>
+              <p class="welcome-copy">Here’s what’s happening in your sports community today.</p>
+            </div>
+            <button class="primary-button" id="open-create" type="button"><span aria-hidden="true">＋</span> Create activity</button>
+          </section>
+
+          <section class="stats-grid" aria-label="Community overview">
+            <article class="stat-card stat-pink">
+              <div class="stat-top"><span class="stat-label">Total activities</span><span class="stat-icon">◷</span></div>
+              <div class="stat-value" id="total-activities">128</div>
+              <div class="stat-foot"><span class="trend-up">↗ 12.8%</span><span>vs. last month</span></div>
+              <div class="stat-sparkline spark-pink" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+            <article class="stat-card stat-blue">
+              <div class="stat-top"><span class="stat-label">Active players</span><span class="stat-icon">♙</span></div>
+              <div class="stat-value" id="active-players">30</div>
+              <div class="stat-foot"><span class="trend-up">↗ 8.4%</span><span>vs. last month</span></div>
+              <div class="stat-sparkline spark-blue" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+            <article class="stat-card stat-lilac">
+              <div class="stat-top"><span class="stat-label">Player sign-ups</span><span class="stat-icon">↗</span></div>
+              <div class="stat-value" id="player-signups">12</div>
+              <div class="stat-foot"><span class="trend-up">↗ 16.2%</span><span>this week</span></div>
+              <div class="stat-sparkline spark-lilac" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+            <article class="stat-card stat-yellow">
+              <div class="stat-top"><span class="stat-label">Photos to review</span><span class="stat-icon">▧</span></div>
+              <div class="stat-value" id="photos-count">06</div>
+              <div class="stat-foot"><span class="review-note"><span class="review-dot"></span>Needs your attention</span></div>
+              <div class="stat-sparkline spark-yellow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+          </section>
+
+          <section class="content-grid">
+            <article class="panel activity-panel" id="activities">
+              <div class="panel-heading">
+                <div>
+                  <div class="heading-title-row"><h2>Upcoming activities</h2><span class="count-pill" id="activity-count">6</span></div>
+                  <p class="panel-subtitle">A little movement goes a long way.</p>
+                </div>
+              <a class="text-link" href="#activities" data-view-link="activities">View all <span aria-hidden="true">→</span></a>
+              </div>
+              <div class="table-toolbar">
+                <label class="search-box"><span aria-hidden="true">⌕</span><input id="activity-search" type="search" placeholder="Search activities..." aria-label="Search activities" /></label>
+                <button class="filter-button" id="filter-button" type="button"><span aria-hidden="true">☷</span> Filter</button>
+              </div>
+              <div class="table-scroll">
+                <table class="activity-table">
+                  <thead><tr><th>ACTIVITY</th><th>DATE &amp; TIME</th><th>LOCATION</th><th>PLAYERS</th><th>STATUS</th><th><span class="sr-only">More actions</span></th></tr></thead>
+                  <tbody id="activity-rows"></tbody>
+                </table>
+                <div class="empty-state" id="empty-state" hidden>No activities match your search.</div>
+              </div>
+              <div class="table-footer"><span>Showing <strong id="showing-count">6</strong> of <strong id="total-in-table">6</strong> activities</span><button class="pagination-button" type="button" aria-label="Next page">→</button></div>
+            </article>
+
+            <aside class="right-column">
+              <article class="panel chart-panel">
+                <div class="panel-heading compact-heading">
+                  <div><h2>Community activity</h2><p class="panel-subtitle">Players joining over time</p></div>
+                  <button class="period-button" type="button">This week <span aria-hidden="true">⌄</span></button>
+                </div>
+                <div class="chart-summary"><strong id="chart-total">300</strong><span class="trend-up">Demo</span><small>players joined</small></div>
+                <div class="chart" role="img" aria-label="Bar chart showing community activity from Monday to Sunday, with the highest activity on Saturday">
+                  <div class="chart-grid"><i></i><i></i><i></i><i></i></div>
+                  <div class="chart-bars">
+                    <div class="chart-column"><span class="bar" style="--bar:42%"></span><small>Mon</small></div>
+                    <div class="chart-column"><span class="bar" style="--bar:57%"></span><small>Tue</small></div>
+                    <div class="chart-column"><span class="bar" style="--bar:49%"></span><small>Wed</small></div>
+                    <div class="chart-column"><span class="bar" style="--bar:72%"></span><small>Thu</small></div>
+                    <div class="chart-column"><span class="bar" style="--bar:62%"></span><small>Fri</small></div>
+                    <div class="chart-column"><span class="bar bar-highlight" style="--bar:94%"></span><small>Sat</small></div>
+                    <div class="chart-column"><span class="bar" style="--bar:68%"></span><small>Sun</small></div>
+                  </div>
+                </div>
+                <div class="chart-legend"><span><i></i>Players joined</span><span>Sample dashboard data</span></div>
+              </article>
+
+              <article class="panel sports-panel" id="sports">
+                <div class="panel-heading compact-heading"><div><h2>Popular sports</h2><p class="panel-subtitle">Most active this month</p></div><button class="more-button" type="button" aria-label="More sports options">···</button></div>
+                <div id="popular-sports"><div class="sport-row"><span class="sport-emoji sport-badminton">🏸</span><div class="sport-info"><div><strong>Badminton</strong><span>sample activities</span></div><div class="progress-track"><i style="--progress:82%;--progress-color:#f26ba6"></i></div></div><span class="sport-rank">#1</span></div></div>
+              </article>
+            </aside>
+          </section>
+
+          <footer class="page-footer"><span>Made for people who love to play <span aria-hidden="true">✦</span></span><span>Sport Buddy Admin <i>•</i> Prototype preview</span></footer>
+        </div>
+        <div id="dynamic-view" class="page-wrap dynamic-view" hidden></div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header"><div><span class="modal-kicker">NEW GAME, NEW CONNECTIONS</span><h2 id="modal-title">Create an activity</h2></div><button class="icon-button close-modal" id="close-modal" type="button" aria-label="Close dialog">×</button></div>
+        <form id="activity-form">
+          <label class="field-label">Activity name<input name="name" required maxlength="55" placeholder="e.g. Saturday social badminton" /></label>
+          <div class="form-row"><label class="field-label">Sport<select name="sport" required><option value="">Choose a sport</option><option>Pickleball</option><option>Padel</option><option>Tennis</option><option>Badminton</option><option>Futsal</option><option>Running</option></select></label><label class="field-label">Location<input name="location" required placeholder="e.g. Shah Alam" /></label></div>
+          <div class="form-row"><label class="field-label">Date<input name="date" type="date" required /></label><label class="field-label">Start time<input name="time" type="time" required /></label></div>
+          <div class="form-row"><label class="field-label">Maximum players<input name="maxPlayers" type="number" min="1" max="99" value="12" required /></label><label class="field-label">Status<select name="status"><option value="open">Open</option><option value="draft">Draft</option><option value="full">Full</option><option value="cancelled">Cancelled</option><option value="completed">Completed</option></select></label></div>
+          <p class="form-note">Activities are saved to Supabase. Player counts come from activity sign-ups.</p>
+          <div class="modal-actions"><button class="secondary-button" id="cancel-modal" type="button">Cancel</button><button class="primary-button" type="submit">Save activity <span aria-hidden="true">→</span></button></div>
+        </form>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop" id="editor-backdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+        <div class="modal-header"><div><span class="modal-kicker">SPORT BUDDY ADMIN</span><h2 id="editor-title">Edit item</h2></div><button class="icon-button" id="editor-close" type="button" aria-label="Close dialog">×</button></div>
+        <div id="editor-content"></div>
+      </section>
+    </div>
+  </body>
+</html>

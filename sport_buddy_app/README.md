@@ -1,0 +1,44 @@
+# Sport Buddy Mobile App (Flutter)
+
+User Mobile App for **Sport Buddy** (ICM658 Capstone Project, UiTM), built with Flutter `3.50.4` (`package:material_ui/material_ui.dart`) targeting **Android** (primary deliverable) and **Web preview** (`430px` phone frame on desktop).
+
+## Quick Run (Demo Mode)
+
+No backend keys are required to preview all screens and flows locally:
+
+```powershell
+cd sport_buddy_app
+flutter pub get
+flutter run -d edge
+```
+
+On the login screen, tap **Try Demo User** (or sign in with `aiman@uitm.edu.my` / `demo-password`) to browse activities across the 6 sports matching the Admin dashboard (`Pickleball`, `Padel`, `Tennis`, `Badminton`, `Futsal`, `Running`). Uploaded demo photos up to `200 KB` persist locally across reloads; larger photos display a session-only preview notice. Custom venues outside the built-in presets remain unpinned (`null` coordinates) and link out to Google Maps search.
+
+## Connect Live Supabase & Google Maps
+
+1. Have your friend/admin review and run `../supabase/user_app_extension.sql` in the shared Supabase SQL Editor (after verifying existing column types).
+2. Run with `--dart-define` (never commit real keys; see `.env.example`):
+
+```powershell
+flutter run -d edge `
+  --dart-define=SUPABASE_URL=https://your-project-id.supabase.co `
+  --dart-define=SUPABASE_ANON_KEY=your-supabase-publishable-key `
+  --dart-define=ENABLE_GOOGLE_MAPS=true `
+  --dart-define=GOOGLE_MAPS_API_KEY=your-google-maps-api-key
+```
+
+3. For native Android/Web Google Maps tiles, uncomment the API key `<meta-data>` in `android/app/src/main/AndroidManifest.xml` (or `<script>` in `web/index.html`) **before** setting `ENABLE_GOOGLE_MAPS=true`. Without that flag, the map safely defaults to OpenStreetMap (`flutter_map`) with an external Google Maps directions button.
+4. Uploaded activity photos use a **private** `activity-photos` Storage bucket rendered through short-lived signed URLs for pre-moderation privacy.
+
+## Build Deliverables for Viva
+
+- **Android APK (for phone install / demo):**
+  ```powershell
+  flutter build apk --release
+  ```
+  Output: `build/app/outputs/flutter-apk/app-release.apk`
+- **Web Preview (for laptop / Netlify / Vercel):**
+  ```powershell
+  flutter build web --release
+  ```
+  Output: `build/web/`

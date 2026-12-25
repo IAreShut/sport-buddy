@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sport Buddy – Find your team, find your court</title>
+  <meta name="claude:search"
+    content="Landing website for Sport Buddy, a smart sports community app concept for finding teammates, discovering nearby sports activities and venues. Pink, soft pink and light blue sporty aesthetic with an interactive activity finder, feature overview, admin panel, tech stack and project timeline. Similar to Reclub or Courtsite style sports apps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff6fae;
+      --pink-d: #e0468b;
+      --soft: #ffe6f0;
+      --blue: #bfe5ff;
+      --blue-d: #5fb4ea;
+      --ink: #2a2850;
+      --muted: #6b6a8c;
+      --bg: #fff8fb;
+      --card: #ffffff;
+      --line: #f6d3e3;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      color-scheme: light
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+      scroll-behavior: smooth
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --soft: #3a2540;
+        --blue: #1f3c58;
+        --ink: #fdeef5;
+        --muted: #c3b5d3;
+        --bg: #1b1830;
+        --card: #26223f;
+        --line: #43365a;
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --soft: #3a2540;
+      --blue: #1f3c58;
+      --ink: #fdeef5;
+      --muted: #c3b5d3;
+      --bg: #1b1830;
+      --card: #26223f;
+      --line: #43365a;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 17px/1.6 'DM Sans', system-ui, sans-serif
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+      line-height: 1.05;
+      margin: 0
+    }
+
+    a {
+      color: inherit
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 22px
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0
+    }
+
+    .logo {
+      font: 800 22px 'Bricolage Grotesque', sans-serif;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      text-decoration: none
+    }
+
+    .logo i {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--pink) 13%);
+      display: inline-block;
+      box-shadow: inset 0 0 0 3px var(--pink-d)
+    }
+
+    nav div a {
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: 500;
+      color: var(--muted)
+    }
+
+    nav div a:hover {
+      color: var(--pink-d)
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 40px;
+      align-items: center;
+      padding: 30px 0 70px
+    }
+
+    .hero h1 {
+      font-size: clamp(44px, 7vw, 84px);
+      font-weight: 800;
+      letter-spacing: -.03em
+    }
+
+    .hero h1 span {
+      display: block;
+      color: var(--pink-d);
+      transform: rotate(-2deg);
+      transform-origin: left;
+      background: var(--soft);
+      width: fit-content;
+      padding: 0 .18em;
+      border-radius: 14px
+    }
+
+    .hero p {
+      font-size: 19px;
+      color: var(--muted);
+      max-width: 46ch;
+      margin: 22px 0 28px
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--pink);
+      color: #fff;
+      font-weight: 700;
+      padding: 14px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 6px 0 var(--pink-d);
+      transition: transform .12s, box-shadow .12s
+    }
+
+    .btn:hover {
+      transform: translateY(2px);
+      box-shadow: 0 4px 0 var(--pink-d)
+    }
+
+    .btn.alt {
+      background: var(--blue);
+      color: var(--ink);
+      box-shadow: 0 6px 0 var(--blue-d);
+      margin-left: 10px
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--blue-d);
+      outline-offset: 3px
+    }
+
+    .phone {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 38px;
+      padding: 18px;
+      box-shadow: 12px 12px 0 var(--blue);
+      max-width: 380px;
+      margin-left: auto;
+      width: 100%
+    }
+
+    .phone h3 {
+      font-size: 22px;
+      margin-bottom: 4px
+    }
+
+    .phone small {
+      color: var(--muted)
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0
+    }
+
+    .chip {
+      border: 2px solid var(--line);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font: 500 14px 'DM Sans', sans-serif;
+      cursor: pointer
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--pink);
+      border-color: var(--pink-d);
+      color: #fff
+    }
+
+    .act {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--blue);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-top: 10px
+    }
+
+    .act b {
+      display: block;
+      font-size: 15px
+    }
+
+    .act span {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .act em {
+      font-style: normal;
+      margin-left: auto;
+      background: var(--card);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap
+    }
+
+    .act .ic {
+      font-size: 26px
+    }
+
+    .strip {
+      background: var(--pink);
+      color: #fff;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 12px 0;
+      font: 800 22px 'Bricolage Grotesque', sans-serif;
+      transform: rotate(-1.2deg);
+      margin: 0 -10px
+    }
+
+    .strip div {
+      display: inline-block;
+      animation: slide 28s linear infinite
+    }
+
+    @keyframes slide {
+      to {
+        transform: translateX(-50%)
+      }
+    }
+
+    section {
+      padding: 80px 0
+    }
+
+    section>.wrap>h2 {
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: 14px
+    }
+
+    .lead {
+      color: var(--muted);
+      max-width: 58ch;
+      margin: 0 0 36px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 26px;
+      padding: 24px
+    }
+
+    .card:nth-child(3n+1) {
+      background: var(--soft)
+    }
+
+    .card:nth-child(3n+2) {
+      background: var(--blue)
+    }
+
+    .card h3 {
+      font-size: 22px;
+      margin: 10px 0 6px
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--muted)
+    }
+
+    .card .ic {
+      font-size: 30px
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0;
+      counter-reset: s
+    }
+
+    .step {
+      padding: 22px;
+      border-left: 3px dashed var(--pink)
+    }
+
+    .step::before {
+      counter-increment: s;
+      content: counter(s);
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--pink);
+      color: #fff;
+      font: 800 20px 'Bricolage Grotesque', sans-serif;
+      margin-bottom: 12px
+    }
+
+    .step h3 {
+      font-size: 20px;
+      margin-bottom: 6px
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px
+    }
+
+    .panel {
+      border-radius: 30px;
+      padding: 34px
+    }
+
+    .panel.p1 {
+      background: var(--soft)
+    }
+
+    .panel.p2 {
+      background: var(--blue)
+    }
+
+    .panel h3 {
+      font-size: 30px;
+      margin-bottom: 12px
+    }
+
+    .panel ul {
+      margin: 0;
+      padding-left: 20px
+    }
+
+    .panel li {
+      margin: 6px 0
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid var(--line)
+    }
+
+    td,
+    th {
+      text-align: left;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px
+    }
+
+    th {
+      background: var(--soft);
+      font-family: 'Bricolage Grotesque', sans-serif
+    }
+
+    .scroll {
+      overflow-x: auto
+    }
+
+    .tl {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+      min-width: 640px;
+      font-size: 13px
+    }
+
+    .tl>* {
+      padding: 8px 4px;
+      text-align: center
+    }
+
+    .tl .h {
+      font-weight: 700;
+      color: var(--muted)
+    }
+
+    .tl .n {
+      text-align: left;
+      font-weight: 500;
+      padding-left: 0;
+      grid-column: 1/-1;
+      margin-top: 8px
+    }
+
+    .tl .b {
+      background: var(--pink);
+      border-radius: 999px;
+      height: 14px;
+      padding: 0;
+      align-self: center
+    }
+
+    .tl .b.bl {
+      background: var(--blue-d)
+    }
+
+    footer {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 36px 36px 0 0;
+      padding: 50px 0 40px;
+      margin-top: 40px
+    }
+
+    footer h2 {
+      font-size: clamp(30px, 5vw, 52px);
+      color: #fff
+    }
+
+    footer p {
+      color: #d9cfe8;
+      margin: 6px 0
+    }
+
+    footer .meta {
+      margin-top: 30px;
+      font-size: 14px;
+      color: #bdb2d6
+    }
+
+    @media (max-width:820px) {
+
+      .hero,
+      .split {
+        grid-template-columns: 1fr
+      }
+
+      .phone {
+        margin: 0 auto
+      }
+
+      nav div a:not(:last-child) {
+        display: none
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .strip div {
+        animation: none
+      }
+
+      html {
+        scroll-behavior: auto
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <nav><a class="logo" href="#top"><i></i>Sport Buddy</a>
+      <div><a href="#features">Features</a><a href="#how">How it works</a><a href="#admin">Admin</a><a
+          href="#tech">Tech</a><a href="#timeline">Timeline</a></div>
+    </nav>
+    <header class="hero" id="top">
+      <div>
+        <h1>Find your team.<span>Find your court.</span></h1>
+        <p>Sport Buddy is a smart sports community app that matches you with teammates, shows what’s happening nearby
+          and guides you to the venue, all in one place instead of five group chats.</p>
+        <a class="btn" href="#try">Try the finder</a><a class="btn alt" href="#features">See features</a>
+      </div>
+      <div class="phone" id="try" aria-label="Activity finder demo">
+        <h3>Near you today</h3><small>Pick a sport to see matching activities</small>
+        <div class="chips" id="chips" role="group" aria-label="Sports"></div>
+        <div id="list" aria-live="polite"></div>
+      </div>
+    </header>
+  </div>
+  <div class="strip" aria-hidden="true">
+    <div>BADMINTON ✦ FUTSAL ✦ PADEL ✦ PICKLEBALL ✦ RUNNING ✦ BASKETBALL ✦ BADMINTON ✦ FUTSAL ✦ PADEL ✦ PICKLEBALL ✦
+      RUNNING ✦ BASKETBALL ✦ BADMINTON ✦ FUTSAL ✦ PADEL ✦ PICKLEBALL ✦ RUNNING ✦ BASKETBALL ✦ </div>
+  </div>
+
+  <section id="problem">
+    <div class="wrap">
+      <h2>Wanting to play is easy. Organising it isn’t.</h2>
+      <p class="lead">Most casual players coordinate through WhatsApp, Telegram and social media, tools that were never
+        built for sports. The result is scattered messages and games that never happen.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="ic">🙋</div>
+          <h3>No teammates</h3>
+          <p>Hard to find people with the same interests and skill level.</p>
+        </div>
+        <div class="card">
+          <div class="ic">📍</div>
+          <h3>Scattered venues</h3>
+          <p>Information on nearby facilities is fragmented and hard to access.</p>
+        </div>
+        <div class="card">
+          <div class="ic">💬</div>
+          <h3>Too many chats</h3>
+          <p>Coordination is spread across multiple apps, causing missed games.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Everything for game day</h2>
+      <p class="lead">The mobile app, built with Flutter, gives players seven core tools.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="ic">🔐</div>
+          <h3>Register &amp; login</h3>
+          <p>Create an account and sign in securely.</p>
+        </div>
+        <div class="card">
+          <div class="ic">🪪</div>
+          <h3>Player profile</h3>
+          <p>Keep your details and sports preferences up to date.</p>
+        </div>
+        <div class="card">
+          <div class="ic">⭐</div>
+          <h3>Favourite sports</h3>
+          <p>Choose your sports and get relevant recommendations.</p>
+        </div>
+        <div class="card">
+          <div class="ic">🔎</div>
+          <h3>Activity browsing</h3>
+          <p>See date, time and location of open activities.</p>
+        </div>
+        <div class="card">
+          <div class="ic">🤝</div>
+          <h3>Join &amp; interact</h3>
+          <p>Join an activity and chat with the community.</p>
+        </div>
+        <div class="card">
+          <div class="ic">📸</div>
+          <h3>Photo upload</h3>
+          <p>Share photos as proof of participation.</p>
+        </div>
+        <div class="card">
+          <div class="ic">🗺️</div>
+          <h3>Venue map</h3>
+          <p>View venues and get directions through Google Maps.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>From “anyone free?” to kick-off</h2>
+      <p class="lead">Four steps, one app.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>Set up</h3>
+          <p>Register, build your profile and pick your favourite sports.</p>
+        </div>
+        <div class="step">
+          <h3>Discover</h3>
+          <p>Browse activities and venues near you on the map.</p>
+        </div>
+        <div class="step">
+          <h3>Join</h3>
+          <p>Match by location, skill level and availability, then join.</p>
+        </div>
+        <div class="step">
+          <h3>Play &amp; share</h3>
+          <p>Navigate to the venue, play and upload your photos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin">
+    <div class="wrap">
+      <h2>Behind the scenes</h2>
+      <p class="lead">A web-based admin panel (Laravel) keeps the platform clean, current and measurable.</p>
+      <div class="split">
+        <div class="panel p1">
+          <h3>Admin module</h3>
+          <ul>
+            <li>Manage user accounts, profiles and status</li>
+            <li>Create, update and delete activities</li>
+            <li>Maintain sports categories</li>
+            <li>Review and moderate uploaded photos</li>
+            <li>Generate participation and usage reports</li>
+          </ul>
+        </div>
+        <div class="panel p2">
+          <h3>Who it’s for</h3>
+          <ul>
+            <li><b>Primary:</b> university students, working professionals, sports enthusiasts, amateur athletes</li>
+            <li><b>Secondary:</b> club organisers, community groups, event organisers, facility operators</li>
+            <li><b>Admin:</b> system administrators, moderators, event managers</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech">
+    <div class="wrap">
+      <h2>How it’s built</h2>
+      <p class="lead">Flutter mobile app and Vite web admin share one Supabase (PostgreSQL) backend.</p>
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Component</th>
+            <th>Technology</th>
+          </tr>
+          <tr>
+            <td>Mobile app</td>
+            <td>Flutter (Android &amp; Web preview)</td>
+          </tr>
+          <tr>
+            <td>Web admin</td>
+            <td>Vite + JavaScript (<code>@supabase/supabase-js</code>)</td>
+          </tr>
+          <tr>
+            <td>Database, auth &amp; storage</td>
+            <td>Supabase (PostgreSQL, Auth, private Storage, RLS)</td>
+          </tr>
+          <tr>
+            <td>Maps</td>
+            <td>OpenStreetMap (<code>flutter_map</code>) + optional Google Maps</td>
+          </tr>
+          <tr>
+            <td>Design &amp; version control</td>
+            <td>Figma, GitHub</td>
+          </tr>
+          <tr>
+            <td>Method</td>
+            <td>Agile</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <div class="wrap">
+      <h2>11 weeks, start to viva</h2>
+      <p class="lead">Planned project schedule.</p>
+      <div class="scroll">
+        <div class="tl" id="tl"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <h2>Ready to play?</h2>
+      <p>Sport Buddy: a smart sports community, teammate matching and activity discovery platform.</p>
+      <p class="meta">Digital Information Content Management Project (ICM658) · Bachelor of Information Science (Hons.)
+        Information Content Management (CDIM263), Faculty of Information Science, Universiti Teknologi MARA.<br>Prepared
+        by Eelda Nur Andreanna Binti Hermee (20252159781) for Dr Irni Eliana Khairuddin.</p>
+    </div>
+  </footer>
+
+  <script>
+    var sports = [
+      { n: "Badminton", i: "🏸" }, { n: "Futsal", i: "⚽" }, { n: "Padel", i: "🎾" }, { n: "Running", i: "🏃" }, { n: "Basketball", i: "🏀" }];
+    var acts = [
+      { s: "Badminton", t: "Doubles social game", w: "Today, 8:00 PM", p: "Shah Alam · 3 spots left" },
+      { s: "Futsal", t: "5-a-side friendly", w: "Sat, 9:00 PM", p: "Kajang · 2 spots left" },
+      { s: "Padel", t: "Beginner padel match", w: "Sun, 5:30 PM", p: "Bangi · 1 spot left" },
+      { s: "Running", t: "Sunrise 5 km group run", w: "Sun, 6:30 AM", p: "Taman Tasik · open" },
+      { s: "Basketball", t: "3v3 pickup", w: "Fri, 7:00 PM", p: "Cheras · 4 spots left" },
+      { s: "Badminton", t: "Intermediate ladder night", w: "Wed, 8:30 PM", p: "Seri Kembangan · 2 spots left" }];
+    var on = {};
+    var chips = document.getElementById('chips'), list = document.getElementById('list');
+    function render() {
+      var any = Object.keys(on).length;
+      var f = acts.filter(function (a) { return !any || on[a.s] });
+      list.innerHTML = f.map(function (a) {
+        var ic = sports.filter(function (x) { return x.n === a.s })[0].i;
+        return '<div class="act"><span class="ic">' + ic + '</span><div><b>' + a.t + '</b><span>' + a.w + ' · ' + a.p + '</span></div><em>Join</em></div>'
+      }).join('') || '<p>No activities yet. Pick another sport.</p>';
+    }
+    sports.forEach(function (s) {
+      var b = document.createElement('button'); b.className = 'chip'; b.textContent = s.i + ' ' + s.n; b.setAttribute('aria-pressed', 'false');
+      b.onclick = function () { if (on[s.n]) { delete on[s.n] } else { on[s.n] = 1 } b.setAttribute('aria-pressed', on[s.n] ? 'true' : 'false'); render() }; chips.appendChild(b)
+    });
+    render();
+    var rows = [["Proposal", [1, 2], 0], ["Requirement gathering & analysis", [2, 4], 0], ["System design, wireframe & ERD", [4, 5], 1], ["Mobile & web development", [5, 8], 0], ["API & database integration", [7, 9], 1], ["Testing & evaluation", [9, 10], 0], ["Final improvements, viva & presentation", [10, 11], 1]];
+    var t = document.getElementById('tl'), h = '';
+    for (var w = 1; w <= 11; w++)h += '<div class="h">W' + w + '</div>';
+    rows.forEach(function (r) {
+      h += '<div class="n">' + r[0] + '</div>';
+      h += '<div style="grid-column:' + r[1][0] + '/' + (r[1][1] + 1) + '" class="b' + (r[2] ? ' bl' : '') + '"></div>'
+    });
+    t.innerHTML = h;
+  </script>
+</body>
+
+</html>

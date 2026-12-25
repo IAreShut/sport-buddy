@@ -1,0 +1,21 @@
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# Environment & secrets (never commit real keys)
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+
+# Local build/dependency outputs
+build/
+.dart_tool/
+node_modules/
+dist/
