@@ -18,7 +18,7 @@ export function renderUsersPage() {
     '<div class="mini-stat"><span>Suspended</span><strong>' + state.users.filter((u) => u.isSuspended).length + "</strong></div>" +
     "</div>" +
     '<section class="panel full-panel"><div class="screen-toolbar">' +
-    '<label class="search-box"><span>⌕</span><input id="user-search" type="search" placeholder="Search name, email, or location..." aria-label="Search users"></label>' +
+    '<label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="user-search" type="search" placeholder="Search name, email, or location..." aria-label="Search users"></label>' +
     '<div class="toolbar-filters"><select id="user-status-filter" class="select-filter" aria-label="Filter users by status">' +
     '<option value="All">All statuses</option><option value="Active">Active</option><option value="Suspended">Suspended</option>' +
     "</select></div></div>" +

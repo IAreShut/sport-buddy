@@ -101,6 +101,8 @@ export function updateDashboard() {
   document.querySelector("#photos-count").textContent = String(pendingPhotos).padStart(2, "0");
   document.querySelector("#nav-activity-count").textContent = state.activities.length;
   document.querySelector("#nav-photo-dot").hidden = pendingPhotos === 0;
+  const notificationDot = document.querySelector("#notification-dot");
+  if (notificationDot) notificationDot.hidden = pendingPhotos === 0;
   document.querySelector("#chart-total").textContent = state.totalSignups.toLocaleString("en-MY");
   document.querySelector("#popular-sports").innerHTML = popularSportsHTML();
   renderWeekdayBars();

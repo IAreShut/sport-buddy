@@ -49,7 +49,7 @@ export function renderReportsPage() {
   const recordLabel = isLive ? "Live records" : "Demo records";
 
   return (
-    '<section class="view-heading"><div><p class="eyebrow"><span class="eyebrow-star">✦</span> SPORT BUDDY ADMIN</p>' +
+    '<section class="view-heading"><div>' +
     '<h1>Reports</h1><p class="welcome-copy">Explore summaries from ' + sourceLabel + '.</p></div>' +
     '<div class="heading-actions">' +
     '<button class="secondary-button" data-action="export-csv" type="button">Export CSV</button>' +

@@ -12,7 +12,7 @@ function renderPhotoMedia(p) {
   }
   return (
     '<div class="photo-art ' + p.tone + '">' +
-    "<span>" + escapeHTML(p.icon || "✦") + "</span>" +
+    "<span>" + (p.icon ? escapeHTML(p.icon) : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg>') + "</span>" +
     "<small>" + escapeHTML(p.sport) + "</small></div>"
   );
 }

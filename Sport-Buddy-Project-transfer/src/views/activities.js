@@ -7,7 +7,7 @@ export function activityRowHTML(a, compact) {
   const icon = getSportDefaults(a.sport).icon;
   const iconCls = SPORT_ICON_CLASSES[a.sport] || "";
   const actions = compact
-    ? '<button class="row-menu" type="button" data-action="edit-activity" data-id="' + escapeHTML(a.id) + '" aria-label="Edit ' + escapeHTML(a.name) + '">···</button>'
+    ? '<button class="row-menu" type="button" data-action="edit-activity" data-id="' + escapeHTML(a.id) + '" aria-label="Edit ' + escapeHTML(a.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button>'
     : '<div class="row-actions">' +
       '<button class="table-action" type="button" data-action="edit-activity" data-id="' + escapeHTML(a.id) + '">Edit</button>' +
       '<button class="table-action danger-action" type="button" data-action="delete-activity" data-id="' + escapeHTML(a.id) + '">Remove</button>' +
@@ -17,7 +17,7 @@ export function activityRowHTML(a, compact) {
     '<span class="activity-emoji ' + iconCls + '">' + escapeHTML(icon) + "</span>" +
     '<span class="activity-copy"><strong>' + escapeHTML(a.name) + "</strong><small>" + escapeHTML(a.sport) + "</small></span></div></td>" +
     '<td><span class="date-copy"><strong>' + escapeHTML(dateLabel(a.date)) + "</strong><small>" + escapeHTML(timeLabel(a.time)) + "</small></span></td>" +
-    '<td><span class="location-copy"><span>⌖</span>' + escapeHTML(a.location) + "</span></td>" +
+    '<td><span class="location-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>' + escapeHTML(a.location) + "</span></td>" +
     '<td><span class="players-copy">' + Number(a.players || 0) + " <span>/ " + Number(a.maxPlayers || 0) + " max</span></span></td>" +
     '<td><span class="status ' + statusClass(a.status) + '">' + escapeHTML(a.status) + "</span></td>" +
     "<td>" + actions + "</td></tr>"
@@ -38,7 +38,7 @@ export function renderActivitiesPage() {
     pageHeading("Activities", "Create and manage community sports activities.", "Create activity", "create-activity") +
     sourceNote +
     '<section class="panel full-panel"><div class="screen-toolbar">' +
-    '<label class="search-box"><span>⌕</span><input id="screen-activity-search" type="search" placeholder="Search name or location..." aria-label="Search activities"></label>' +
+    '<label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="screen-activity-search" type="search" placeholder="Search name or location..." aria-label="Search activities"></label>' +
     '<div class="toolbar-filters">' +
     '<select id="sport-filter" class="select-filter" aria-label="Filter by sport">' +
     opts.map((s) => '<option value="' + (s === "All sports" ? "All" : escapeHTML(s)) + '">' + escapeHTML(s) + "</option>").join("") +

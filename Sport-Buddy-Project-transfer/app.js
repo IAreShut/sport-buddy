@@ -41,6 +41,49 @@ const activityForm = document.querySelector("#activity-form");
 const editorModal = document.querySelector("#editor-backdrop");
 const editorBody = document.querySelector("#editor-content");
 const activityRows = document.querySelector("#activity-rows");
+const THEME_KEY = "sb_admin_theme";
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+function currentTheme() {
+  const explicit = document.documentElement.dataset.theme;
+  if (explicit === "dark" || explicit === "light") return explicit;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function syncThemeControls(theme) {
+  const isDark = theme === "dark";
+  document.querySelectorAll("#theme-toggle, #login-theme-toggle").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(isDark));
+    btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  });
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", isDark ? "#1b1830" : "#fff8fb");
+  }
+}
+
+function initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_KEY);
+  } catch {
+    saved = null;
+  }
+  if (saved === "dark" || saved === "light") {
+    document.documentElement.dataset.theme = saved;
+  }
+  syncThemeControls(currentTheme());
+}
+
+function toggleTheme() {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
+  syncThemeControls(next);
+}
 
 function showLoginMessage(message) {
   loginMessage.textContent = message;
@@ -495,11 +538,26 @@ document.querySelector("#open-create").addEventListener("click", () => openActiv
 document.querySelector("#close-modal").addEventListener("click", closeActivity);
 document.querySelector("#cancel-modal").addEventListener("click", closeActivity);
 document.querySelector("#editor-close").addEventListener("click", closeEditor);
-document.querySelector("#menu-toggle").addEventListener("click", () => {
+document.querySelector("#menu-toggle").addEventListener("click", (event) => {
+  event.stopPropagation();
   const side = document.querySelector("#sidebar");
   const open = side.classList.toggle("open");
   document.querySelector("#menu-toggle").setAttribute("aria-expanded", String(open));
 });
+document.addEventListener("click", (event) => {
+  const side = document.querySelector("#sidebar");
+  if (!side?.classList.contains("open")) return;
+  if (!event.target.closest("#sidebar") && !event.target.closest("#menu-toggle")) {
+    side.classList.remove("open");
+    document.querySelector("#menu-toggle").setAttribute("aria-expanded", "false");
+  }
+});
+document.querySelectorAll("#theme-toggle, #login-theme-toggle").forEach((btn) =>
+  btn.addEventListener("click", toggleTheme),
+);
+document.querySelector("#notification-button")?.addEventListener("click", () => navigate("photos"));
+document.querySelector("#view-sports-btn")?.addEventListener("click", () => navigate("sports"));
+document.querySelector("#view-activities-btn")?.addEventListener("click", () => navigate("activities"));
 
 activityForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -597,7 +655,9 @@ document.querySelector("#filter-button").addEventListener("click", () => {
   const options = ["All", "Draft", "Open", "Full", "Cancelled", "Completed"];
   state.dashboardStatus = options[(options.indexOf(state.dashboardStatus) + 1) % options.length];
   document.querySelector("#filter-button").innerHTML =
-    '<span aria-hidden="true">☷</span> ' + (state.dashboardStatus === "All" ? "Filter" : state.dashboardStatus);
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>' +
+    escapeHTML(state.dashboardStatus === "All" ? "Filter" : state.dashboardStatus) +
+    "</span>";
   updateDashboard();
 });
 activityRows.addEventListener("click", (event) => {
@@ -612,6 +672,11 @@ editorModal.addEventListener("click", (event) => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    const side = document.querySelector("#sidebar");
+    if (side?.classList.contains("open")) {
+      side.classList.remove("open");
+      document.querySelector("#menu-toggle").setAttribute("aria-expanded", "false");
+    }
     if (!activityModal.hidden) closeActivity();
     if (!editorModal.hidden) closeEditor();
   }
@@ -643,5 +708,6 @@ if (supabase) {
   });
 }
 
+initTheme();
 setDate();
 renderView();
