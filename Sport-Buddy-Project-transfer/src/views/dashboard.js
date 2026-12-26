@@ -1,12 +1,11 @@
 import { state } from "../state.js";
 import { getSportDefaults } from "../demo-data.js";
-import { dateOffset, escapeHTML } from "../utils.js";
+import { effectiveActivityStatus, escapeHTML, isUpcomingActivity } from "../utils.js";
 import { activityRowHTML } from "./activities.js";
 
 function upcomingActivities() {
-  const today = dateOffset(0);
   return state.activities
-    .filter((a) => a.date >= today && a.status !== "Cancelled" && a.status !== "Completed")
+    .filter((a) => isUpcomingActivity(a))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
@@ -86,7 +85,7 @@ export function updateDashboard() {
   const visible = upcomingRows.filter(
     (a) =>
       (a.name + " " + a.sport + " " + a.location).toLowerCase().includes(q) &&
-      (state.dashboardStatus === "All" || a.status === state.dashboardStatus),
+      (state.dashboardStatus === "All" || effectiveActivityStatus(a) === state.dashboardStatus),
   );
 
   rowsEl.innerHTML = visible.map((a) => activityRowHTML(a, true)).join("");

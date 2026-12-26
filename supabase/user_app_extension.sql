@@ -39,6 +39,7 @@ alter table public.profiles
   add column if not exists updated_at timestamptz not null default now();
 
 -- Block non-admins from escalating role, unsuspending themselves, or altering email.
+-- SQL Editor / postgres and service_role (no anon/authenticated JWT) remain allowed.
 create or replace function public.prevent_member_privilege_escalation()
 returns trigger
 language plpgsql
@@ -46,7 +47,11 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not coalesce(private.is_admin(), false) then
+  if (
+    auth.uid() is not null
+    or current_setting('role', true) in ('anon', 'authenticated')
+    or coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') in ('anon', 'authenticated')
+  ) and not coalesce(private.is_admin(), false) then
     if new.role is distinct from old.role then
       raise exception 'Only admins may change profile role';
     end if;
@@ -273,6 +278,7 @@ as $$
 declare
   v_max_players int;
   v_status text;
+  v_starts_at timestamptz;
   v_joined bigint;
 begin
   if tg_op = 'UPDATE' and not coalesce(private.is_admin(), false) then
@@ -291,11 +297,15 @@ begin
     return new;
   end if;
 
-  select a.max_players, a.status
-    into v_max_players, v_status
+  select a.max_players, a.status, a.starts_at
+    into v_max_players, v_status, v_starts_at
   from public.activities a
   where a.id = new.activity_id
   for update;
+
+  if v_starts_at is not null and v_starts_at <= now() and not coalesce(private.is_admin(), false) then
+    raise exception 'Activity has already started or ended';
+  end if;
 
   if v_status is distinct from 'open' and not coalesce(private.is_admin(), false) then
     raise exception 'Activity is not open for joining';
@@ -336,17 +346,20 @@ declare
   v_activity_id bigint;
   v_max_players int;
   v_status text;
+  v_starts_at timestamptz;
   v_joined bigint;
 begin
   v_activity_id := coalesce(new.activity_id, old.activity_id);
 
-  select a.max_players, a.status
-    into v_max_players, v_status
+  select a.max_players, a.status, a.starts_at
+    into v_max_players, v_status, v_starts_at
   from public.activities a
   where a.id = v_activity_id
   for update;
 
-  if v_status in ('open', 'full') and v_max_players is not null then
+  if v_status in ('open', 'full')
+     and v_max_players is not null
+     and (v_starts_at is null or v_starts_at > now()) then
     select count(*)::bigint
       into v_joined
     from public.activity_signups s

@@ -112,7 +112,7 @@ class _MapTabState extends State<MapTab> {
     final mapped = state.activities
         .where(
           (a) =>
-              a.isActive &&
+              a.isUpcoming &&
               a.latitude != null &&
               a.longitude != null &&
               _matchesRegion(a, _region),

@@ -77,8 +77,38 @@ export function statusClass(value) {
   if (value === "Almost full") return "status-almost";
   if (value === "Draft") return "status-neutral";
   if (value === "Cancelled") return "status-cancelled";
-  if (value === "Completed") return "status-completed";
+  if (value === "Completed" || value === "Ended") return "status-completed";
   return "status-open";
+}
+
+export function activityStartDate(activity) {
+  if (activity?.startsAt) {
+    const parsed = new Date(activity.startsAt);
+    if (!Number.isNaN(parsed.valueOf())) return parsed;
+  }
+  if (activity?.date) {
+    const parsed = new Date(activity.date + "T" + (activity.time || "00:00"));
+    if (!Number.isNaN(parsed.valueOf())) return parsed;
+  }
+  return null;
+}
+
+export function isPastActivity(activity) {
+  const start = activityStartDate(activity);
+  return Boolean(start && start.getTime() <= Date.now());
+}
+
+export function isUpcomingActivity(activity) {
+  const status = String(activity?.status || "");
+  return (status === "Open" || status === "Full") && !isPastActivity(activity);
+}
+
+export function effectiveActivityStatus(activity) {
+  const status = String(activity?.status || "Open");
+  if ((status === "Open" || status === "Full") && isPastActivity(activity)) {
+    return "Ended";
+  }
+  return status;
 }
 
 export function capitalize(value) {

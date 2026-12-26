@@ -26,7 +26,7 @@ class StatusBadge extends StatelessWidget {
     if (normalized == 'cancelled') {
       return StatusBadge(label: label, tone: BadgeTone.error);
     }
-    if (normalized == 'completed') {
+    if (normalized == 'completed' || normalized == 'ended') {
       return StatusBadge(label: label, tone: BadgeTone.info);
     }
     if (isFull) return StatusBadge(label: label, tone: BadgeTone.error);

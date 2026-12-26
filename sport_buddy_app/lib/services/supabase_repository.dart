@@ -27,6 +27,13 @@ class SupabaseRepository implements SportRepository {
     return false;
   }
 
+  bool _isMissingColumnError(Object error) {
+    if (error is PostgrestException) {
+      return error.code == '42703' || error.code == 'PGRST204';
+    }
+    return false;
+  }
+
   @override
   Future<AppUser?> restoreSession() async {
     final session = _client.auth.currentSession;
@@ -161,7 +168,8 @@ class SupabaseRepository implements SportRepository {
           )
           .inFilter('status', ['open', 'full'])
           .order('starts_at', ascending: true);
-    } catch (_) {
+    } catch (e) {
+      if (!_isMissingColumnError(e)) rethrow;
       rows = await _client
           .from('activities')
           .select(

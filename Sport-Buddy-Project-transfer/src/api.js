@@ -88,10 +88,17 @@ export async function loadActivities() {
     state.errors.signups = "";
     return;
   }
-  const { data, error } = await supabase
+  let activityRes = await supabase
     .from("activities")
-    .select("id, title, sport_id, location, starts_at, max_players, status, created_at")
+    .select("id, title, sport_id, location, starts_at, max_players, status, created_at, description, latitude, longitude")
     .order("starts_at", { ascending: true });
+  if (activityRes.error && /column .* does not exist|schema cache/i.test(activityRes.error.message)) {
+    activityRes = await supabase
+      .from("activities")
+      .select("id, title, sport_id, location, starts_at, max_players, status, created_at")
+      .order("starts_at", { ascending: true });
+  }
+  const { data, error } = activityRes;
   if (error) {
     state.errors.activities = error.message;
     state.activities = [];
@@ -121,8 +128,12 @@ export async function loadActivities() {
       name: row.title,
       sport: sport ? sport.name : "Unknown sport",
       location: row.location,
+      startsAt: row.starts_at || null,
       date: start.date,
       time: start.time,
+      description: row.description || "",
+      latitude: row.latitude != null ? Number(row.latitude) : null,
+      longitude: row.longitude != null ? Number(row.longitude) : null,
       players: signupCounts.get(String(row.id)) || 0,
       maxPlayers: Number(row.max_players || 0),
       status: STATUS_NAMES[row.status] || "Open",
@@ -258,6 +269,17 @@ export async function saveActivityRecord(editingId, input) {
   if (!sport) return { error: "Choose one of the active sports categories." };
   const startsAt = new Date(input.date + "T" + input.time);
   if (Number.isNaN(startsAt.valueOf())) return { error: "Choose a valid activity date and time." };
+  if ((input.status === "open" || input.status === "full") && startsAt.getTime() <= Date.now()) {
+    return { error: "Open or Full activities must use a future date and time." };
+  }
+  const lat = input.latitude === "" || input.latitude == null ? null : Number(input.latitude);
+  const lng = input.longitude === "" || input.longitude == null ? null : Number(input.longitude);
+  if ((lat != null && (Number.isNaN(lat) || lat < -90 || lat > 90)) || (lng != null && (Number.isNaN(lng) || lng < -180 || lng > 180))) {
+    return { error: "Enter valid latitude (-90 to 90) and longitude (-180 to 180)." };
+  }
+  if ((lat == null) !== (lng == null)) {
+    return { error: "Provide both latitude and longitude, or leave both blank." };
+  }
 
   if (state.mode === "demo") {
     const record = {
@@ -266,8 +288,12 @@ export async function saveActivityRecord(editingId, input) {
       name: input.name,
       sport: sport.name,
       location: input.location,
+      startsAt: startsAt.toISOString(),
       date: input.date,
       time: input.time,
+      description: input.description || "",
+      latitude: lat,
+      longitude: lng,
       players: editingId ? (state.activities.find((a) => a.id === editingId)?.players || 0) : 0,
       maxPlayers: input.maxPlayers,
       status: capitalize(input.status),
@@ -281,7 +307,7 @@ export async function saveActivityRecord(editingId, input) {
     return { error: null };
   }
 
-  const payload = {
+  const basePayload = {
     title: input.name,
     sport_id: Number(sport.id),
     location: input.location,
@@ -289,10 +315,24 @@ export async function saveActivityRecord(editingId, input) {
     max_players: input.maxPlayers,
     status: input.status,
   };
-  if (!editingId) payload.created_by = state.currentAdminUserId;
-  const result = editingId
+  const payload = {
+    ...basePayload,
+    description: input.description || "",
+    latitude: lat,
+    longitude: lng,
+  };
+  if (!editingId) {
+    payload.created_by = state.currentAdminUserId;
+    basePayload.created_by = state.currentAdminUserId;
+  }
+  let result = editingId
     ? await supabase.from("activities").update(payload).eq("id", Number(editingId))
     : await supabase.from("activities").insert(payload);
+  if (result.error && /column .* does not exist|schema cache/i.test(result.error.message)) {
+    result = editingId
+      ? await supabase.from("activities").update(basePayload).eq("id", Number(editingId))
+      : await supabase.from("activities").insert(basePayload);
+  }
   if (result.error) return { error: result.error.message };
   await loadActivities();
   return { error: null };
@@ -395,7 +435,7 @@ export async function setPhotoModerationStatus(id, nextStatus) {
     saveStorage(STORAGE_KEYS.photos, state.photos);
     return { error: null, item };
   }
-  const { error } = await supabase
+  let { error } = await supabase
     .from("photo_submissions")
     .update({
       status: nextStatus,
@@ -403,6 +443,16 @@ export async function setPhotoModerationStatus(id, nextStatus) {
       reviewed_at: new Date().toISOString(),
     })
     .eq("id", Number(item.id));
+  if (error && /reviewed_at/i.test(error.message)) {
+    const retry = await supabase
+      .from("photo_submissions")
+      .update({
+        status: nextStatus,
+        reviewed_by: state.currentAdminUserId,
+      })
+      .eq("id", Number(item.id));
+    error = retry.error;
+  }
   if (error) return { error: error.message };
   item.status = nextStatus;
   return { error: null, item };

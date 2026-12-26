@@ -215,10 +215,31 @@ class _HomeTabState extends State<HomeTab> {
           if (activities.isEmpty)
             EmptyStateCard(
               icon: Icons.search_off_rounded,
-              title: 'No matching games',
-              message: 'Try another sport filter or clear your search.',
-              actionLabel: 'Reset Filters',
+              title: !state.showPastGames &&
+                      state.selectedSportId == null &&
+                      state.activityQuery.trim().isEmpty
+                  ? 'No upcoming games'
+                  : 'No matching games',
+              message: !state.showPastGames &&
+                      state.selectedSportId == null &&
+                      state.activityQuery.trim().isEmpty &&
+                      state.pastGamesCount > 0
+                  ? 'There are ${state.pastGamesCount} past or closed ${state.pastGamesCount == 1 ? "game" : "games"} in Past / Closed.'
+                  : 'Try another sport filter or clear your search.',
+              actionLabel: !state.showPastGames &&
+                      state.selectedSportId == null &&
+                      state.activityQuery.trim().isEmpty &&
+                      state.pastGamesCount > 0
+                  ? 'View Past / Closed'
+                  : 'Reset Filters',
               onAction: () {
+                if (!state.showPastGames &&
+                    state.selectedSportId == null &&
+                    state.activityQuery.trim().isEmpty &&
+                    state.pastGamesCount > 0) {
+                  state.setShowPastGames(true);
+                  return;
+                }
                 _searchCtrl.clear();
                 state.setActivityQuery('');
                 if (state.selectedSportId != null) {
@@ -231,6 +252,7 @@ class _HomeTabState extends State<HomeTab> {
               activities.length,
               (i) {
                 final showFeatured = i == 0 &&
+                    !state.showPastGames &&
                     state.selectedSportId == null &&
                     state.activityQuery.trim().isEmpty;
                 return Padding(

@@ -38,14 +38,21 @@ class SportActivity {
 
   bool get isActive => status == 'open' || status == 'full';
 
+  bool get isPast => !startsAt.isAfter(DateTime.now());
+
+  bool get isUpcoming => isActive && !isPast;
+
+  String get effectiveStatus => isPast && isActive ? 'ended' : status;
+
   bool get isFull =>
       maxPlayers <= 0 || status == 'full' || joinedCount >= maxPlayers;
 
-  bool get isJoinable => status == 'open' && !isFull;
+  bool get isJoinable => status == 'open' && !isFull && !isPast;
 
   bool get isAlmostFull =>
       status != 'cancelled' &&
       status != 'completed' &&
+      !isPast &&
       !isFull &&
       spotsLeft <= 2 &&
       spotsLeft > 0;
@@ -53,6 +60,7 @@ class SportActivity {
   String get badgeLabel {
     if (status == 'cancelled') return 'Cancelled';
     if (status == 'completed') return 'Completed';
+    if (isPast && isActive) return 'Ended';
     if (isFull) return 'Full';
     if (isAlmostFull) {
       return spotsLeft == 1 ? '1 spot left' : '$spotsLeft spots left';

@@ -25,6 +25,16 @@ export const SPORT_ICON_CLASSES = {
   Running: "emoji-running",
 };
 
+// Matches Flutter app DemoSeed.venues so Admin presets pin identically on MapTab.
+export const VENUE_PRESETS = [
+  { name: "Kompleks Sukan Negara Shah Alam", city: "Shah Alam", latitude: 3.0827, longitude: 101.5504 },
+  { name: "Arena Futsal Subang Jaya", city: "Subang Jaya", latitude: 3.0650, longitude: 101.5900 },
+  { name: "Padel Hub Bangi", city: "Bangi", latitude: 2.9420, longitude: 101.7750 },
+  { name: "KLCC Park Running Track", city: "Kuala Lumpur", latitude: 3.1556, longitude: 101.7155 },
+  { name: "UTeM Sports Complex, Durian Tunggal", city: "Melaka", latitude: 2.3138, longitude: 102.3211 },
+  { name: "Stadium Hang Jebat", city: "Melaka", latitude: 2.2886, longitude: 102.2330 },
+];
+
 export function getSportDefaults(slugOrName) {
   const key = String(slugOrName || "").trim().toLowerCase();
   return (

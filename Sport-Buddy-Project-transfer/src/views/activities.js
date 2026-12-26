@@ -1,6 +1,6 @@
 import { state } from "../state.js";
 import { SPORT_ICON_CLASSES, getSportDefaults } from "../demo-data.js";
-import { dateLabel, escapeHTML, statusClass, timeLabel } from "../utils.js";
+import { dateLabel, effectiveActivityStatus, escapeHTML, statusClass, timeLabel } from "../utils.js";
 import { pageHeading } from "./helpers.js";
 
 export function activityRowHTML(a, compact) {
@@ -12,6 +12,7 @@ export function activityRowHTML(a, compact) {
       '<button class="table-action" type="button" data-action="edit-activity" data-id="' + escapeHTML(a.id) + '">Edit</button>' +
       '<button class="table-action danger-action" type="button" data-action="delete-activity" data-id="' + escapeHTML(a.id) + '">Remove</button>' +
       "</div>";
+  const displayStatus = effectiveActivityStatus(a);
   return (
     '<tr><td><div class="activity-name">' +
     '<span class="activity-emoji ' + iconCls + '">' + escapeHTML(icon) + "</span>" +
@@ -19,7 +20,7 @@ export function activityRowHTML(a, compact) {
     '<td><span class="date-copy"><strong>' + escapeHTML(dateLabel(a.date)) + "</strong><small>" + escapeHTML(timeLabel(a.time)) + "</small></span></td>" +
     '<td><span class="location-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>' + escapeHTML(a.location) + "</span></td>" +
     '<td><span class="players-copy">' + Number(a.players || 0) + " <span>/ " + Number(a.maxPlayers || 0) + " max</span></span></td>" +
-    '<td><span class="status ' + statusClass(a.status) + '">' + escapeHTML(a.status) + "</span></td>" +
+    '<td><span class="status ' + statusClass(displayStatus) + '">' + escapeHTML(displayStatus) + "</span></td>" +
     "<td>" + actions + "</td></tr>"
   );
 }
@@ -44,7 +45,7 @@ export function renderActivitiesPage() {
     opts.map((s) => '<option value="' + (s === "All sports" ? "All" : escapeHTML(s)) + '">' + escapeHTML(s) + "</option>").join("") +
     "</select>" +
     '<select id="status-filter" class="select-filter" aria-label="Filter by status">' +
-    '<option value="All">All statuses</option><option>Draft</option><option>Open</option><option>Full</option><option>Cancelled</option><option>Completed</option>' +
+    '<option value="All">All statuses</option><option>Draft</option><option>Open</option><option>Full</option><option>Ended</option><option>Cancelled</option><option>Completed</option>' +
     "</select></div></div>" +
     '<div class="table-scroll"><table class="activity-table management-table">' +
     "<thead><tr><th>ACTIVITY</th><th>DATE &amp; TIME</th><th>LOCATION</th><th>PLAYERS</th><th>STATUS</th><th>ACTIONS</th></tr></thead>" +
@@ -67,7 +68,7 @@ export function updateActivityPage() {
       (a) =>
         (a.name + " " + a.sport + " " + a.location).toLowerCase().includes(q) &&
         (sport === "All" || a.sport === sport) &&
-        (status === "All" || a.status === status),
+        (status === "All" || effectiveActivityStatus(a) === status || a.status === status),
     )
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 

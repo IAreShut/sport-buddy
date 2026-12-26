@@ -1,5 +1,6 @@
 import { isSupabaseConfigured, supabase } from "./supabase-client.js";
 import { state } from "./src/state.js";
+import { VENUE_PRESETS } from "./src/demo-data.js";
 import {
   deleteActivityRecord,
   loadActivities,
@@ -278,7 +279,21 @@ function openActivity(item) {
       .map((sport) => "<option>" + escapeHTML(sport.name) + "</option>")
       .join("");
   activityForm.elements.sport.value = item ? item.sport : "";
+  const presetSelect = activityForm.elements.venuePreset;
+  if (presetSelect) {
+    presetSelect.innerHTML =
+      '<option value="">Custom venue</option>' +
+      VENUE_PRESETS.map(
+        (v) =>
+          '<option value="' + escapeHTML(v.name) + '">' + escapeHTML(v.name + " (" + v.city + ")") + "</option>",
+      ).join("");
+    presetSelect.value =
+      item && VENUE_PRESETS.some((v) => v.name === item.location) ? item.location : "";
+  }
   activityForm.elements.location.value = item ? item.location : "";
+  activityForm.elements.latitude.value = item && item.latitude != null ? item.latitude : "";
+  activityForm.elements.longitude.value = item && item.longitude != null ? item.longitude : "";
+  activityForm.elements.description.value = item ? (item.description || "") : "";
   activityForm.elements.date.value = item ? item.date : dateOffset(1);
   activityForm.elements.time.value = item ? item.time : "18:00";
   activityForm.elements.maxPlayers.value = item ? item.maxPlayers : 12;
@@ -566,6 +581,9 @@ activityForm.addEventListener("submit", async (event) => {
     name: String(d.get("name")).trim(),
     sport: String(d.get("sport")),
     location: String(d.get("location")).trim(),
+    latitude: String(d.get("latitude") || "").trim(),
+    longitude: String(d.get("longitude") || "").trim(),
+    description: String(d.get("description") || "").trim(),
     date: String(d.get("date")),
     time: String(d.get("time")),
     maxPlayers: Number(d.get("maxPlayers")),
@@ -588,6 +606,14 @@ activityForm.addEventListener("submit", async (event) => {
   closeActivity();
   renderView();
   toastMessage(editing ? "Activity updated." : "Activity created.");
+});
+
+activityForm.elements.venuePreset?.addEventListener("change", (event) => {
+  const preset = VENUE_PRESETS.find((v) => v.name === event.target.value);
+  if (!preset) return;
+  activityForm.elements.location.value = preset.name;
+  activityForm.elements.latitude.value = preset.latitude;
+  activityForm.elements.longitude.value = preset.longitude;
 });
 
 dynamic.addEventListener("click", (event) => {

@@ -157,7 +157,7 @@ class _FeaturedActivityCardState extends State<FeaturedActivityCard> {
                                     isFull: activity.isFull,
                                     isAlmostFull: activity.isAlmostFull,
                                     label: activity.badgeLabel,
-                                    status: activity.status,
+                                    status: activity.effectiveStatus,
                                   ),
                                   if (activity.isJoinedByMe)
                                     const StatusBadge(
@@ -220,9 +220,11 @@ class _FeaturedActivityCardState extends State<FeaturedActivityCard> {
                         ),
                         const SizedBox(width: 14),
                         NeoButton(
-                          label: activity.isJoinedByMe ? 'Details' : 'Join Now',
+                          label: activity.isJoinedByMe || !activity.isJoinable
+                              ? 'Details'
+                              : 'Join Now',
                           compact: true,
-                          icon: activity.isJoinedByMe
+                          icon: activity.isJoinedByMe || !activity.isJoinable
                               ? Icons.chevron_right_rounded
                               : Icons.arrow_forward_rounded,
                           onPressed: widget.onTap,
@@ -387,7 +389,7 @@ class _ActivityCardState extends State<ActivityCard> {
                                   isFull: activity.isFull,
                                   isAlmostFull: activity.isAlmostFull,
                                   label: activity.badgeLabel,
-                                  status: activity.status,
+                                  status: activity.effectiveStatus,
                                 ),
                                 if (activity.isJoinedByMe)
                                   const StatusBadge(

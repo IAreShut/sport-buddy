@@ -1,5 +1,5 @@
 import { state } from "../state.js";
-import { dateLabel, dateOffset, downloadCSV, escapeHTML, timeLabel, toastMessage } from "../utils.js";
+import { dateLabel, dateOffset, downloadCSV, effectiveActivityStatus, escapeHTML, isUpcomingActivity, timeLabel, toastMessage } from "../utils.js";
 
 function summarizeReports() {
   const counts = state.categories
@@ -82,7 +82,7 @@ export function exportActivitiesCSV() {
     item.location,
     Number(item.players || 0),
     Number(item.maxPlayers || 0),
-    item.status,
+    effectiveActivityStatus(item),
   ]);
   const stamp = dateOffset(0);
   downloadCSV("sport-buddy-activities-" + stamp + ".csv", headers, rows);
@@ -93,7 +93,7 @@ export function generateActivityReport() {
   const isLive = state.mode === "live";
   const today = dateOffset(0);
   const totalPlayers = state.totalSignups;
-  const upcomingCount = state.activities.filter((item) => item.date >= today).length;
+  const upcomingCount = state.activities.filter((item) => isUpcomingActivity(item)).length;
   const completedCount = state.activities.length - upcomingCount;
   const { counts: bySport, places: byLocation } = summarizeReports();
   const maxSportCount = Math.max(1, ...bySport.map((item) => item.count));
@@ -120,7 +120,7 @@ export function generateActivityReport() {
         "<tr><td>" + escapeHTML(item.name) + "</td><td>" + escapeHTML(item.sport) + "</td><td>" +
         escapeHTML(dateLabel(item.date, { day: "numeric", month: "short", year: "numeric" })) + "</td><td>" +
         escapeHTML(timeLabel(item.time)) + "</td><td>" + escapeHTML(item.location) + "</td><td>" +
-        Number(item.players || 0) + " / " + Number(item.maxPlayers || 0) + "</td><td>" + escapeHTML(item.status) + "</td></tr>",
+        Number(item.players || 0) + " / " + Number(item.maxPlayers || 0) + "</td><td>" + escapeHTML(effectiveActivityStatus(item)) + "</td></tr>",
     )
     .join("");
 

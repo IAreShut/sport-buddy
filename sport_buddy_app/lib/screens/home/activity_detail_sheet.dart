@@ -186,7 +186,7 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
     ).format(activity.startsAt);
     final isHost = activity.createdBy == state.currentUser?.id;
     final canJoin =
-        !isHost && activity.isActive && (activity.isJoinedByMe || activity.isJoinable);
+        !isHost && activity.isUpcoming && (activity.isJoinedByMe || activity.isJoinable);
     final hasCoords = activity.latitude != null && activity.longitude != null;
     final maxSheetHeight = MediaQuery.of(context).size.height * 0.9;
 
@@ -228,7 +228,7 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
                         isFull: activity.isFull,
                         isAlmostFull: activity.isAlmostFull,
                         label: activity.badgeLabel,
-                        status: activity.status,
+                        status: activity.effectiveStatus,
                       ),
                       IconButton(
                         tooltip: 'Close',
@@ -528,7 +528,7 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
                       ),
                       if (activity.isJoinedByMe && !isHost)
                         const StatusBadge(label: 'You', tone: BadgeTone.info),
-                      if (activity.isActive && activity.spotsLeft > 0)
+                      if (activity.isUpcoming && activity.spotsLeft > 0)
                         StatusBadge(
                           label: '${activity.spotsLeft} open',
                           tone: BadgeTone.success,
@@ -561,9 +561,9 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              activity.isActive
+                              activity.isUpcoming
                                   ? "You're hosting this game"
-                                  : 'This hosted game is ${activity.status}',
+                                  : 'This hosted game is ${activity.effectiveStatus}',
                               style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
@@ -574,7 +574,7 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        if (activity.isActive) ...[
+                        if (activity.isUpcoming) ...[
                           Expanded(
                             child: NeoButton(
                               label: 'Cancel Activity',
@@ -601,14 +601,14 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
                       children: [
                         Expanded(
                           child: NeoButton(
-                            label: !activity.isActive
+                            label: !activity.isUpcoming
                                 ? activity.badgeLabel
                                 : activity.isJoinedByMe
                                     ? 'Leave Activity'
                                     : activity.isFull
                                         ? 'Full'
                                         : 'Join Activity',
-                            icon: !activity.isActive
+                            icon: !activity.isUpcoming
                                 ? Icons.block_outlined
                                 : activity.isJoinedByMe
                                     ? Icons.exit_to_app_rounded

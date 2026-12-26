@@ -119,16 +119,20 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  int get upcomingGamesCount =>
+      _activities.where((a) => a.isUpcoming).length;
+
+  int get pastGamesCount =>
+      _activities.where((a) => !a.isUpcoming).length;
+
   List<SportActivity> get filteredActivities {
     final q = _activityQuery.trim().toLowerCase();
-    final now = DateTime.now();
     final list = _activities.where((a) {
       final matchesSport =
           _selectedSportId == null || a.sportId == _selectedSportId;
       if (!matchesSport) return false;
-      final isUpcoming = a.isActive && a.startsAt.isAfter(now);
-      if (!_showPastGames && !isUpcoming) return false;
-      if (_showPastGames && isUpcoming) return false;
+      if (!_showPastGames && !a.isUpcoming) return false;
+      if (_showPastGames && a.isUpcoming) return false;
       if (q.isEmpty) return true;
       final sportName = sportById(a.sportId)?.name.toLowerCase() ?? '';
       return a.title.toLowerCase().contains(q) ||
