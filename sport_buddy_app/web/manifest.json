@@ -1,11 +1,11 @@
 {
-    "name": "sport_buddy_app",
-    "short_name": "sport_buddy_app",
+    "name": "Sport Buddy",
+    "short_name": "Sport Buddy",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F6F7F1",
+    "theme_color": "#FD66C3",
+    "description": "Find your team, find your court.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

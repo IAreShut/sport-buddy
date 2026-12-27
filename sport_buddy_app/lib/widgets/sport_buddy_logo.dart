@@ -1,34 +1,58 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/sport_buddy_theme.dart';
-
 class SportBuddyLogo extends StatelessWidget {
-  const SportBuddyLogo({super.key, this.size = 30});
+  const SportBuddyLogo({
+    super.key,
+    this.size = 28,
+    this.fullLockup = false,
+    this.height,
+  });
+
+  const SportBuddyLogo.full({
+    super.key,
+    this.height = 68,
+  }) : size = 28,
+       fullLockup = true;
 
   final double size;
+  final bool fullLockup;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    if (fullLockup) {
+      final lockupHeight = height ?? 68;
+      return Semantics(
+        label: 'Sport Buddy',
+        image: true,
+        child: Image.asset(
+          isDark
+              ? 'assets/images/logo-dark.png'
+              : 'assets/images/logo-light.png',
+          height: lockupHeight,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
+        ),
+      );
+    }
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: size,
+        Image.asset(
+          isDark
+              ? 'assets/images/logo-mark-dark.png'
+              : 'assets/images/logo-mark-light.png',
           height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const RadialGradient(
-              center: Alignment(-0.3, -0.4),
-              colors: [Colors.white, SportBuddyColors.pink],
-              stops: [0.0, 0.35],
-            ),
-            border: Border.all(
-              color: SportBuddyColors.pinkDark,
-              width: 3,
-            ),
-          ),
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
+          excludeFromSemantics: true,
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Text(
           'Sport Buddy',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(

@@ -2,33 +2,33 @@ import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class SportBuddyColors {
-  // Brand constants shared across Light and Dark modes
-  static const Color pink = Color(0xFFFF6FAE);
-  static const Color pinkDark = Color(0xFFE0468B);
-  static const Color pinkTextLight = Color(0xFFB52668);
-  static const Color pinkTextDark = Color(0xFFFF8AC0);
-  static const Color blueDark = Color(0xFF5FB4EA);
-  static const Color lightMutedOnPastel = Color(0xFF4A486B);
-  static const Color lightControlLine = Color(0xFFB57696);
+  // Brand constants aligned to logo (#10C0DE cyan + #FD66C3 pink)
+  static const Color pink = Color(0xFFFD66C3);
+  static const Color pinkDark = Color(0xFFC02287);
+  static const Color pinkTextLight = Color(0xFFAD1D78);
+  static const Color pinkTextDark = Color(0xFFFF8CD4);
+  static const Color blueDark = Color(0xFF10C0DE);
+  static const Color lightMutedOnPastel = Color(0xFF464466);
+  static const Color lightControlLine = Color(0xFFB2709B);
 
   // Light mode surfaces and ink
-  static const Color lightSoft = Color(0xFFFFE6F0);
-  static const Color lightBlue = Color(0xFFBFE5FF);
+  static const Color lightSoft = Color(0xFFFFE6F5);
+  static const Color lightBlue = Color(0xFFD8F5FA);
   static const Color lightInk = Color(0xFF2A2850);
-  static const Color lightMuted = Color(0xFF6B6A8C);
-  static const Color lightBg = Color(0xFFFFF8FB);
+  static const Color lightMuted = Color(0xFF5D5B7A);
+  static const Color lightBg = Color(0xFFFFF8FC);
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightLine = Color(0xFFF6D3E3);
+  static const Color lightLine = Color(0xFFF2D2E7);
 
   // Dark mode surfaces and ink
-  static const Color darkSoft = Color(0xFF3A2540);
-  static const Color darkBlue = Color(0xFF1F3C58);
+  static const Color darkSoft = Color(0xFF3D223A);
+  static const Color darkBlue = Color(0xFF163C4A);
   static const Color darkInk = Color(0xFFFDEEF5);
   static const Color darkMuted = Color(0xFFC3B5D3);
   static const Color darkBg = Color(0xFF1B1830);
   static const Color darkCard = Color(0xFF26223F);
   static const Color darkLine = Color(0xFF43365A);
-  static const Color phoneBackdropLight = Color(0xFFFDEEF5);
+  static const Color phoneBackdropLight = Color(0xFFFFEBF6);
   static const Color phoneBackdropDark = Color(0xFF141125);
 
   // Semantic states (Light)
@@ -41,9 +41,9 @@ class SportBuddyColors {
   static const Color errorBgLight = Color(0xFFFFE1E6);
   static const Color errorInkLight = Color(0xFFB82545);
   static const Color errorLineLight = Color(0xFFF05B78);
-  static const Color infoBgLight = Color(0xFFBFE5FF);
-  static const Color infoInkLight = Color(0xFF1A527A);
-  static const Color infoLineLight = Color(0xFF5FB4EA);
+  static const Color infoBgLight = Color(0xFFD8F5FA);
+  static const Color infoInkLight = Color(0xFF00758C);
+  static const Color infoLineLight = Color(0xFF10C0DE);
 
   // Semantic states (Dark)
   static const Color successBgDark = Color(0xFF173A2C);
@@ -55,9 +55,9 @@ class SportBuddyColors {
   static const Color errorBgDark = Color(0xFF441D28);
   static const Color errorInkDark = Color(0xFFFF9EB1);
   static const Color errorLineDark = Color(0xFFD94866);
-  static const Color infoBgDark = Color(0xFF1F3C58);
-  static const Color infoInkDark = Color(0xFFB7E1FF);
-  static const Color infoLineDark = Color(0xFF5FB4EA);
+  static const Color infoBgDark = Color(0xFF163C4A);
+  static const Color infoInkDark = Color(0xFF5CE1F5);
+  static const Color infoLineDark = Color(0xFF10C0DE);
 
   static Color softOf(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? darkSoft : lightSoft;

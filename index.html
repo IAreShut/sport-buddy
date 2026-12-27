@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sport Buddy – Find your team, find your court</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
   <meta name="claude:search"
     content="Landing website for Sport Buddy, a smart sports community app concept for finding teammates, discovering nearby sports activities and venues. Pink, soft pink and light blue sporty aesthetic with an interactive activity finder, feature overview, admin panel, tech stack and project timeline. Similar to Reclub or Courtsite style sports apps.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,16 +14,17 @@
     rel="stylesheet">
   <style>
     :root {
-      --pink: #ff6fae;
-      --pink-d: #e0468b;
-      --soft: #ffe6f0;
-      --blue: #bfe5ff;
-      --blue-d: #5fb4ea;
+      --pink: #fd66c3;
+      --pink-d: #c02287;
+      --pink-text: #ad1d78;
+      --soft: #ffe6f5;
+      --blue: #d8f5fa;
+      --blue-d: #10c0de;
       --ink: #2a2850;
-      --muted: #6b6a8c;
-      --bg: #fff8fb;
+      --muted: #5d5b7a;
+      --bg: #fff8fc;
       --card: #ffffff;
-      --line: #f6d3e3;
+      --line: #f2d2e7;
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -36,8 +38,9 @@
 
     @media (prefers-color-scheme:dark) {
       :root:not([data-theme="light"]) {
-        --soft: #3a2540;
-        --blue: #1f3c58;
+        --pink-text: #ff8cd4;
+        --soft: #3d223a;
+        --blue: #163c4a;
         --ink: #fdeef5;
         --muted: #c3b5d3;
         --bg: #1b1830;
@@ -48,8 +51,9 @@
     }
 
     :root[data-theme="dark"] {
-      --soft: #3a2540;
-      --blue: #1f3c58;
+      --pink-text: #ff8cd4;
+      --soft: #3d223a;
+      --blue: #163c4a;
       --ink: #fdeef5;
       --muted: #c3b5d3;
       --bg: #1b1830;
@@ -102,13 +106,32 @@
       text-decoration: none
     }
 
-    .logo i {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--pink) 13%);
-      display: inline-block;
-      box-shadow: inset 0 0 0 3px var(--pink-d)
+    .logo img {
+      height: 28px;
+      width: auto;
+      display: block
+    }
+
+    .logo-dark {
+      display: none
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) .logo-light {
+        display: none
+      }
+
+      :root:not([data-theme="light"]) .logo-dark {
+        display: block
+      }
+    }
+
+    :root[data-theme="dark"] .logo-light {
+      display: none
+    }
+
+    :root[data-theme="dark"] .logo-dark {
+      display: block
     }
 
     nav div a {
@@ -119,7 +142,7 @@
     }
 
     nav div a:hover {
-      color: var(--pink-d)
+      color: var(--pink-text)
     }
 
     .hero {
@@ -138,7 +161,7 @@
 
     .hero h1 span {
       display: block;
-      color: var(--pink-d);
+      color: var(--pink-text);
       transform: rotate(-2deg);
       transform-origin: left;
       background: var(--soft);
@@ -157,7 +180,7 @@
     .btn {
       display: inline-block;
       background: var(--pink);
-      color: #fff;
+      color: #2a2850;
       font-weight: 700;
       padding: 14px 26px;
       border-radius: 999px;
@@ -226,7 +249,7 @@
     .chip[aria-pressed="true"] {
       background: var(--pink);
       border-color: var(--pink-d);
-      color: #fff
+      color: #2a2850
     }
 
     .act {
@@ -266,7 +289,7 @@
 
     .strip {
       background: var(--pink);
-      color: #fff;
+      color: #2a2850;
       overflow: hidden;
       white-space: nowrap;
       padding: 12px 0;
@@ -360,7 +383,7 @@
       height: 42px;
       border-radius: 50%;
       background: var(--pink);
-      color: #fff;
+      color: #2a2850;
       font: 800 20px 'Bricolage Grotesque', sans-serif;
       margin-bottom: 12px
     }
@@ -527,7 +550,7 @@
 
 <body>
   <div class="wrap">
-    <nav><a class="logo" href="#top"><i></i>Sport Buddy</a>
+    <nav><a class="logo" href="#top"><img class="logo-light" src="img/logo-mark-light.png" alt="" width="46" height="28"><img class="logo-dark" src="img/logo-mark-dark.png" alt="" width="46" height="28">Sport Buddy</a>
       <div><a href="#features">Features</a><a href="#how">How it works</a><a href="#admin">Admin</a><a
           href="#tech">Tech</a><a href="#timeline">Timeline</a></div>
     </nav>

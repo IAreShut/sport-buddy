@@ -74,7 +74,7 @@ class _RootGate extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Center(child: SportBuddyLogo(size: 32)),
+                const Center(child: SportBuddyLogo.full(height: 92)),
                 const SizedBox(height: 28),
                 const SkeletonCard(height: 152),
                 const SizedBox(height: 14),

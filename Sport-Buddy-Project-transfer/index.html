@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fff8fb" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Sport Buddy Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,9 +16,12 @@
     <main class="login-screen" id="login-screen">
       <section class="login-card" aria-labelledby="login-title">
         <div class="login-card-top">
-          <a class="brand login-brand" href="#login" aria-label="Sport Buddy admin sign in">
-            <span class="brand-mark" aria-hidden="true"><span></span></span>
-            <span>sport buddy<small>Admin Studio</small></span>
+          <a class="brand login-brand login-brand-full" href="#login" aria-label="Sport Buddy admin sign in">
+            <span class="brand-lockup">
+              <img class="brand-img-light" src="/logo-light.png" alt="Sport Buddy" width="136" height="118" fetchpriority="high" />
+              <img class="brand-img-dark" src="/logo-dark.png" alt="Sport Buddy" width="136" height="118" fetchpriority="high" />
+            </span>
+            <small>Admin Studio</small>
           </a>
           <button class="icon-button theme-toggle" id="login-theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
             <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -59,7 +63,10 @@
     <div class="app-shell" id="admin-app" hidden>
       <aside class="sidebar" id="sidebar">
         <a class="brand" href="#top" aria-label="Sport Buddy admin home">
-          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <span class="brand-mark-img" aria-hidden="true">
+            <img class="brand-img-light" src="/logo-mark-light.png" alt="" width="42" height="26" />
+            <img class="brand-img-dark" src="/logo-mark-dark.png" alt="" width="42" height="26" />
+          </span>
           <span>sport buddy<small>Admin Studio</small></span>
         </a>
 

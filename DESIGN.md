@@ -19,20 +19,32 @@
 
 ## 2. Color System
 
-### 2.1 Core Brand & Surface Tokens (Exact from `index.html`)
+### 2.0 Brand Logo Assets
+
+Source artwork: `img/logo sport buddy.jpg` (1600x1600, background `#F6F7F1`, cyan `#10C0DE` `SPORT`, pink `#FD66C3` `BUDDY`, dark runner `#1C1D1F`).
+
+Transparent PNG variants (anti-aliased, cream background removed):
+- **Full lockup (Login, Splash):** `logo-light.png` (dark runner) and `logo-dark.png` (`#FDEEF5` runner).
+- **Runner mark (Navbar, Sidebar, Register AppBar):** `logo-mark-light.png` and `logo-mark-dark.png`.
+- **Icons:** `favicon.png` (64x64 runner + cyan/pink bar on `#F6F7F1`), `Icon-192.png`, `Icon-512.png`, `Icon-maskable-192.png`, `Icon-maskable-512.png`.
+
+Asset folders: `img/` (Landing), `Sport-Buddy-Project-transfer/public/` (Admin Vite), `sport_buddy_app/assets/images/` (Flutter), `sport_buddy_app/web/` (Flutter Web icons).
+
+### 2.1 Core Brand & Surface Tokens (Aligned to Logo)
 
 | Token | Role | Light Mode | Dark Mode | Flutter Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| `--pink` | Primary accent, active chips, primary buttons, step circles, marquee | `#ff6fae` | `#ff6fae` | `colorScheme.primary` |
-| `--pink-d` | Primary shadow, active borders, hover text, hero highlight ink | `#e0468b` | `#e0468b` | Button shadow, pressed state |
-| `--soft` | Soft pink surface (card 1, panels, chips, table header, hero highlight bg) | `#ffe6f0` | `#3a2540` | `primaryContainer` / tinted card |
-| `--blue` | Light blue surface (card 2, secondary buttons, activity rows, phone shadow) | `#bfe5ff` | `#1f3c58` | `secondaryContainer` / highlight card |
-| `--blue-d` | Secondary shadow, focus ring, alternating timeline bars | `#5fb4ea` | `#5fb4ea` | `colorScheme.secondary`, focus border |
+| `--pink` | Primary accent from logo (`BUDDY`), active chips, primary buttons, step circles, marquee | `#fd66c3` | `#fd66c3` | `colorScheme.primary` |
+| `--pink-d` | Primary shadow, active borders, Admin white-text CTA fill (`5.50:1`) | `#c02287` | `#c02287` | Button shadow, pressed state |
+| `--pink-text` | Accessible pink text links and hero highlight | `#ad1d78` | `#ff8cd4` | `pinkTextOf(context)` |
+| `--soft` | Soft pink surface (card 1, panels, chips, table header, hero highlight bg) | `#ffe6f5` | `#3d223a` | `primaryContainer` / tinted card |
+| `--blue` | Soft cyan surface (card 2, secondary buttons, activity rows, phone shadow) | `#d8f5fa` | `#163c4a` | `secondaryContainer` / highlight card |
+| `--blue-d` | Secondary cyan accent from logo (`SPORT`), focus ring, alternating timeline bars | `#10c0de` | `#10c0de` | `colorScheme.secondary`, focus border |
 | `--ink` | Primary text, device frame border, footer background (light) | `#2a2850` | `#fdeef5` | `colorScheme.onSurface` |
-| `--muted` | Secondary copy, timestamps, nav links, table/card body | `#6b6a8c` | `#c3b5d3` | `onSurfaceVariant` |
-| `--bg` | Page / scaffold background | `#fff8fb` | `#1b1830` | `scaffoldBackgroundColor` |
+| `--muted` | Secondary copy, timestamps, nav links, table/card body | `#5d5b7a` | `#c3b5d3` | `onSurfaceVariant` |
+| `--bg` | Page / scaffold background | `#fff8fc` | `#1b1830` | `scaffoldBackgroundColor` |
 | `--card` | Elevated card, phone frame, table, badges | `#ffffff` | `#26223f` | `colorScheme.surface` |
-| `--line` | Borders, dividers, chip outlines, table rules | `#f6d3e3` | `#43365a` | `colorScheme.outlineVariant` |
+| `--line` | Borders, dividers, chip outlines, table rules | `#f2d2e7` | `#43365a` | `colorScheme.outlineVariant` |
 
 > **Footer Note (Dark & Light):** In `index.html`, the web footer uses `#2a2850` (`--ink` in light mode) with `#fff` headings, `#d9cfe8` body copy, and `#bdb2d6` metadata text. In Flutter dark mode, keep the deep indigo footer/header surfaces (`#2a2850` or `#1b1830`) distinct from `#26223f` cards.
 
@@ -45,18 +57,19 @@ Pastel-matched states designed to harmonize with `--soft` and `--blue`:
 | **Success** | Join confirmed, spots open, check-in done | `#ddf7ea` | `#1b7a52` / `#5bc997` | `#173a2c` | `#8be6bc` / `#399e71` |
 | **Warning** | Few spots left (1–2), pending moderation | `#fff3d1` | `#8a5a00` / `#f2b93b` | `#3d2f14` | `#ffd97d` / `#c99220` |
 | **Error** | Court full, cancelled, form validation error | `#ffe1e6` | `#b82545` / `#f05b78` | `#441d28` | `#ff9eb1` / `#d94866` |
-| **Info** | Map directions, tips, neutral announcements | `#bfe5ff` | `#1a527a` / `#5fb4ea` | `#1f3c58` | `#b7e1ff` / `#5fb4ea` |
+| **Info** | Map directions, tips, neutral announcements | `#d8f5fa` | `#00758c` / `#10c0de` | `#163c4a` | `#5ce1f5` / `#10c0de` |
 
 ### 2.3 Dark Mode & WCAG AA Contrast Rules
 
 - **Web:** Follows `@media (prefers-color-scheme: dark)` unless `[data-theme="light"]` is set; manual override via `[data-theme="dark"]`.
 - **Flutter:** Map both `theme` (`ThemeData.light()`) and `darkTheme` (`ThemeData.dark()`) using `ThemeMode.system` by default, with an optional user toggle.
 - `--pink`, `--pink-d`, and `--blue-d` stay constant for fills, borders, and shadows across both modes.
-- **Verified WCAG AA Text Overrides (Flutter App):**
-  - On `#ff6fae` (`--pink`) buttons, tabs, chips, and badges: use `#2a2850` (`inkLight`, `5.36:1`) instead of `#ffffff` (`2.58:1`).
-  - For pink text links/highlights (`pinkTextOf`): use `#b52668` in Light Mode (`5.18:1` on `--soft`, `6.10:1` on `--card`, `4.61:1` on `--blue`) and `#ff8ac0` in Dark Mode (`6.35:1` on `--soft`, `6.98:1` on `--card`, `5.23:1` on `--blue`).
-  - For secondary text on light pastel cards (`mutedOnPastelOf`): use `#4a486b` (`7.34:1` on `--soft`, `6.53:1` on `--blue`) instead of `#6b6a8c`.
-  - For light-mode control/input outlines (`controlLineOf`): use `#b57696` (`3.50:1` non-text contrast on white) so controls stand out clearly.
+- **Verified WCAG AA Text Overrides (Flutter App & Web):**
+  - On `#fd66c3` (`--pink`) buttons, tabs, chips, and badges: use `#2a2850` (`inkLight`, `5.18:1`) instead of `#ffffff` (`2.67:1`).
+  - On Web Admin white-text CTA buttons: use `#c02287` (`5.50:1` with `#fff`; hover `#a11a70` `7.25:1`).
+  - For pink text links/highlights (`pinkTextOf`): use `#ad1d78` in Light Mode (`5.55:1` on `--soft`, `6.51:1` on `--card`, `5.70:1` on `--blue`) and `#ff8cd4` in Dark Mode (`6.69:1` on `--soft`, `7.20:1` on `--card`, `5.59:1` on `--blue`).
+  - For secondary text on light pastel cards (`mutedOnPastelOf`): use `#464466` (`7.85:1` on `--soft`, `8.06:1` on `--blue`).
+  - For light-mode control/input outlines (`controlLineOf`): use `#b2709b` (`3.69:1` non-text contrast on white).
 
 ---
 

@@ -80,7 +80,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Flexible(child: SportBuddyLogo(size: 28)),
+                      const Flexible(
+                        child: SportBuddyLogo.full(height: 62),
+                      ),
                       const SizedBox(width: 8),
                       Semantics(
                         button: true,

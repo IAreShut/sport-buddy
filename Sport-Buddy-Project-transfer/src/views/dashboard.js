@@ -22,7 +22,7 @@ function popularSportsHTML() {
     return '<p class="muted-note">No active sports categories found.</p>';
   }
   const max = Math.max(1, ...list.map((s) => s.count));
-  const colors = ["#f26ba6", "#63b8e9", "#a38adf"];
+  const colors = ["#fd66c3", "#10c0de", "#8f6fd4"];
   return list
     .map((s, i) => {
       const pct = s.count ? Math.max(12, Math.round((s.count / max) * 100)) : 4;
