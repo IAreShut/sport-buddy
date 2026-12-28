@@ -23,7 +23,14 @@ class StatusBadge extends StatelessWidget {
     String? status,
   }) {
     final normalized = status?.toLowerCase() ?? label.toLowerCase();
-    if (normalized == 'cancelled') {
+    if (normalized == 'pending' || normalized == 'pending approval') {
+      return StatusBadge(
+        label: label,
+        tone: BadgeTone.warning,
+        icon: Icons.hourglass_top_rounded,
+      );
+    }
+    if (normalized == 'rejected' || normalized == 'cancelled') {
       return StatusBadge(label: label, tone: BadgeTone.error);
     }
     if (normalized == 'completed' || normalized == 'ended') {

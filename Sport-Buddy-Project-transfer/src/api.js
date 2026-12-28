@@ -13,10 +13,12 @@ import { capitalize, localStartFields, readStorage, saveStorage, slugify } from 
 const PHOTO_TONES = ["photo-pink", "photo-blue", "photo-lilac", "photo-yellow", "photo-green"];
 const STATUS_NAMES = {
   draft: "Draft",
+  pending: "Pending",
   open: "Open",
   full: "Full",
   cancelled: "Cancelled",
   completed: "Completed",
+  rejected: "Rejected",
 };
 
 function persistDemo() {
@@ -227,7 +229,7 @@ export async function loadPhotos() {
     const userObj = state.users.find((u) => String(u.id) === String(row.user_id));
     const activityObj = state.activities.find((a) => String(a.id) === String(row.activity_id));
     const sportName = sportObj ? sportObj.name : activityObj ? activityObj.sport : "Community";
-    const status = String(row.status || "pending").toLowerCase();
+    const status = String(row.status || "approved").toLowerCase();
     return {
       id: String(row.id),
       userId: String(row.user_id || ""),
@@ -427,33 +429,48 @@ export async function toggleUserSuspension(id) {
   return { error: null, item };
 }
 
-export async function setPhotoModerationStatus(id, nextStatus) {
+export async function setActivityApprovalStatus(id, nextStatus) {
+  const item = state.activities.find((a) => a.id === id);
+  if (!item) return { error: "Activity not found." };
+  if (state.mode === "demo") {
+    const nextPlayers =
+      nextStatus === "open" && item.status === "Pending"
+        ? Math.max(1, Number(item.players || 0))
+        : Number(item.players || 0);
+    state.activities = state.activities.map((a) =>
+      a.id === id
+        ? { ...a, status: capitalize(nextStatus), players: nextPlayers }
+        : a,
+    );
+    state.totalSignups = state.activities.reduce((sum, a) => sum + Number(a.players || 0), 0);
+    saveStorage(STORAGE_KEYS.activities, state.activities);
+    return { error: null };
+  }
+  const { error } = await supabase
+    .from("activities")
+    .update({ status: nextStatus })
+    .eq("id", Number(id));
+  if (error) return { error: error.message };
+  await loadActivities();
+  return { error: null };
+}
+
+export async function deletePhotoRecord(id) {
   const item = state.photos.find((p) => p.id === id);
   if (!item) return { error: "Photo not found." };
   if (state.mode === "demo") {
-    item.status = nextStatus;
+    state.photos = state.photos.filter((p) => p.id !== id);
     saveStorage(STORAGE_KEYS.photos, state.photos);
-    return { error: null, item };
+    return { error: null };
   }
-  let { error } = await supabase
+  const { error } = await supabase
     .from("photo_submissions")
-    .update({
-      status: nextStatus,
-      reviewed_by: state.currentAdminUserId,
-      reviewed_at: new Date().toISOString(),
-    })
+    .delete()
     .eq("id", Number(item.id));
-  if (error && /reviewed_at/i.test(error.message)) {
-    const retry = await supabase
-      .from("photo_submissions")
-      .update({
-        status: nextStatus,
-        reviewed_by: state.currentAdminUserId,
-      })
-      .eq("id", Number(item.id));
-    error = retry.error;
-  }
   if (error) return { error: error.message };
-  item.status = nextStatus;
-  return { error: null, item };
+  if (item.imagePath) {
+    await supabase.storage.from("activity-photos").remove([item.imagePath]);
+  }
+  await loadPhotos();
+  return { error: null };
 }

@@ -252,6 +252,7 @@ class _HomeTabState extends State<HomeTab> {
               activities.length,
               (i) {
                 final showFeatured = i == 0 &&
+                    activities[i].isUpcoming &&
                     !state.showPastGames &&
                     state.selectedSportId == null &&
                     state.activityQuery.trim().isEmpty;

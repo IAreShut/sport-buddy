@@ -36,6 +36,10 @@ class SportActivity {
   int get spotsLeft =>
       maxPlayers <= 0 ? 0 : (maxPlayers - joinedCount).clamp(0, maxPlayers);
 
+  bool get isPending => status == 'pending';
+
+  bool get isRejected => status == 'rejected';
+
   bool get isActive => status == 'open' || status == 'full';
 
   bool get isPast => !startsAt.isAfter(DateTime.now());
@@ -52,12 +56,16 @@ class SportActivity {
   bool get isAlmostFull =>
       status != 'cancelled' &&
       status != 'completed' &&
+      status != 'pending' &&
+      status != 'rejected' &&
       !isPast &&
       !isFull &&
       spotsLeft <= 2 &&
       spotsLeft > 0;
 
   String get badgeLabel {
+    if (status == 'pending') return 'Pending Approval';
+    if (status == 'rejected') return 'Rejected';
     if (status == 'cancelled') return 'Cancelled';
     if (status == 'completed') return 'Completed';
     if (isPast && isActive) return 'Ended';

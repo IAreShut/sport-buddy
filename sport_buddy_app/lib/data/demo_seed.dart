@@ -306,7 +306,7 @@ class DemoSeed {
         activityTitle: 'Shah Alam Pickleball Social',
         sportId: 1,
         caption: 'Warm-up rally at Shah Alam Court 3 before the doubles set!',
-        status: 'pending',
+        status: 'approved',
         createdAt: now.subtract(const Duration(minutes: 12)),
       ),
       ActivityPhoto(

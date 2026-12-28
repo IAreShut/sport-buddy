@@ -3,6 +3,7 @@ import { state } from "./src/state.js";
 import { VENUE_PRESETS } from "./src/demo-data.js";
 import {
   deleteActivityRecord,
+  deletePhotoRecord,
   loadActivities,
   loadAllData,
   loadPhotos,
@@ -11,7 +12,7 @@ import {
   resetDemoData,
   saveActivityRecord,
   saveSportRecord,
-  setPhotoModerationStatus,
+  setActivityApprovalStatus,
   toggleSportActive,
   toggleUserSuspension,
 } from "./src/api.js";
@@ -154,7 +155,7 @@ function updateBreadcrumb() {
     activities: "Activities",
     sports: "Sports categories",
     users: "Users",
-    photos: "Photo review",
+    photos: "Photo feed",
     reports: "Reports",
   };
   const strong = document.querySelector(".breadcrumb strong");
@@ -408,16 +409,29 @@ async function handleAction(name, id) {
     toastMessage(item.name + " is now " + item.status.toLowerCase() + ".");
     return;
   }
-  if (name === "approve-photo" || name === "reject-photo") {
-    const nextStatus = name === "approve-photo" ? "approved" : "rejected";
-    const { error } = await setPhotoModerationStatus(id, nextStatus);
+  if (name === "approve-activity" || name === "reject-activity") {
+    const nextStatus = name === "approve-activity" ? "open" : "rejected";
+    const { error } = await setActivityApprovalStatus(id, nextStatus);
     if (error) {
-      toastMessage("Could not update photo status: " + error);
+      toastMessage("Could not update activity status: " + error);
       return;
     }
     renderView();
     updateDashboard();
-    toastMessage("Photo " + nextStatus + ".");
+    toastMessage(nextStatus === "open" ? "Activity approved and opened." : "Activity rejected.");
+    return;
+  }
+  if (name === "delete-photo") {
+    const item = state.photos.find((p) => p.id === id);
+    if (!item) return;
+    if (!confirm("Remove this photo from the community feed?")) return;
+    const { error } = await deletePhotoRecord(id);
+    if (error) {
+      toastMessage("Could not remove photo: " + error);
+      return;
+    }
+    renderView();
+    toastMessage("Photo removed.");
     return;
   }
   if (name === "export-csv") {
@@ -570,7 +584,10 @@ document.addEventListener("click", (event) => {
 document.querySelectorAll("#theme-toggle, #login-theme-toggle").forEach((btn) =>
   btn.addEventListener("click", toggleTheme),
 );
-document.querySelector("#notification-button")?.addEventListener("click", () => navigate("photos"));
+document.querySelector("#notification-button")?.addEventListener("click", () => {
+  state.activityStatus = state.activities.some((a) => a.status === "Pending") ? "Pending" : "All";
+  navigate("activities");
+});
 document.querySelector("#view-sports-btn")?.addEventListener("click", () => navigate("sports"));
 document.querySelector("#view-activities-btn")?.addEventListener("click", () => navigate("activities"));
 
@@ -620,12 +637,6 @@ dynamic.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (button) {
     handleAction(button.dataset.action, button.dataset.id);
-    return;
-  }
-  const tab = event.target.closest("[data-photo-filter]");
-  if (tab) {
-    state.photoTab = tab.dataset.photoFilter;
-    renderView();
   }
 });
 

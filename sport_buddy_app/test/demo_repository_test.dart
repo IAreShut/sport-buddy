@@ -62,7 +62,7 @@ void main() {
       expect(created.longitude, isNull);
     });
 
-    test('tracks signups per user and blocks host from leaving own activity', () async {
+    test('hosted activity starts pending at 0 players and is hidden from other users', () async {
       final repo = DemoRepository();
       final aiman = await repo.signIn(
         email: DemoSeed.users().first.email,
@@ -78,6 +78,10 @@ void main() {
         description: '',
       );
 
+      expect(created.isPending, isTrue);
+      expect(created.joinedCount, 0);
+      expect(created.isJoinedByMe, isFalse);
+
       await expectLater(
         () => repo.leaveActivity(activityId: created.id, userId: aiman.id),
         throwsException,
@@ -91,13 +95,16 @@ void main() {
         skillLevel: 'Intermediate',
         favouriteSportIds: const [4],
       );
-      final farahViewBefore = await repo.fetchActivities(
+      final farahView = await repo.fetchActivities(
         currentUserId: otherUser.id,
       );
-      final beforeJoin = farahViewBefore.firstWhere((a) => a.id == created.id);
-      expect(beforeJoin.isJoinedByMe, isFalse);
+      expect(farahView.any((a) => a.id == created.id), isFalse);
 
-      await repo.joinActivity(activityId: created.id, userId: otherUser.id);
+      await expectLater(
+        () => repo.joinActivity(activityId: created.id, userId: otherUser.id),
+        throwsException,
+      );
+
       final cancelled = await repo.cancelActivity(
         activityId: created.id,
         userId: aiman.id,

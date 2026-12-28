@@ -263,11 +263,23 @@ class DemoRepository implements SportRepository {
     required String? currentUserId,
   }) async {
     await _ensureLoaded();
-    final resolved = _activities.map((a) {
-      final joinedUsers = _signupsByActivity['${a.id}'] ?? const <String>{};
-      final isMine = currentUserId != null && joinedUsers.contains(currentUserId);
-      return a.copyWith(isJoinedByMe: isMine);
-    }).toList()
+    final resolved = _activities
+        .where(
+          (a) =>
+              a.isActive ||
+              (currentUserId != null && a.createdBy == currentUserId) ||
+              (currentUserId != null &&
+                  (_signupsByActivity['${a.id}'] ?? const <String>{})
+                      .contains(currentUserId)),
+        )
+        .map((a) {
+          final joinedUsers =
+              _signupsByActivity['${a.id}'] ?? const <String>{};
+          final isMine =
+              currentUserId != null && joinedUsers.contains(currentUserId);
+          return a.copyWith(isJoinedByMe: isMine);
+        })
+        .toList()
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
     return resolved;
   }
@@ -296,21 +308,17 @@ class DemoRepository implements SportRepository {
       location: location.trim(),
       startsAt: startsAt,
       maxPlayers: maxPlayers,
-      status: 'open',
+      status: 'pending',
       createdBy: host.id,
       hostName: host.fullName,
       description: description.trim(),
       latitude: latitude ?? preset?.latitude,
       longitude: longitude ?? preset?.longitude,
-      joinedCount: 1,
-      isJoinedByMe: true,
+      joinedCount: 0,
+      isJoinedByMe: false,
       createdAt: DateTime.now(),
     );
     _activities = [created, ..._activities];
-    _signupsByActivity = {
-      ..._signupsByActivity,
-      '${created.id}': {host.id},
-    };
     await _persist();
     return created;
   }
@@ -471,9 +479,7 @@ class DemoRepository implements SportRepository {
   }) async {
     await _ensureLoaded();
     final visible = _photos
-        .where(
-          (p) => p.isApproved || (currentUserId != null && p.userId == currentUserId),
-        )
+        .where((p) => p.isApproved)
         .map((p) {
           final bytes = _resolvePhotoBytes(p.id);
           return p.copyWith(
@@ -481,14 +487,8 @@ class DemoRepository implements SportRepository {
             isSessionOnly: _sessionOnlyPhotoIds.contains(p.id),
           );
         })
-        .toList();
-
-    visible.sort((a, b) {
-      final aOwnPending = a.isPending && a.userId == currentUserId;
-      final bOwnPending = b.isPending && b.userId == currentUserId;
-      if (aOwnPending != bOwnPending) return aOwnPending ? -1 : 1;
-      return b.createdAt.compareTo(a.createdAt);
-    });
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return visible;
   }
 
@@ -525,7 +525,7 @@ class DemoRepository implements SportRepository {
       activityTitle: activityTitle,
       sportId: sportId,
       caption: caption.trim(),
-      status: 'pending',
+      status: 'approved',
       createdAt: DateTime.now(),
       memoryBytes: bytes,
       isSessionOnly: !canPersist,

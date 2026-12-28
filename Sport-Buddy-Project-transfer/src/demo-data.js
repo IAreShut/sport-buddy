@@ -85,10 +85,10 @@ export function createDemoActivities() {
     sport: p[1],
     location: p[2],
     time: p[3],
-    date: dateOffset(i - 1),
-    players: 4 + (i * 2),
+    date: dateOffset(i === 5 ? 3 : i - 1),
+    players: i === 5 ? 0 : 4 + (i * 2),
     maxPlayers: 12 + (i % 3) * 4,
-    status: i === 2 ? "Full" : "Open",
+    status: i === 5 ? "Pending" : i === 2 ? "Full" : "Open",
     createdAt: dateOffset(-Math.max(1, i + 1)),
   }));
 }
@@ -110,12 +110,12 @@ export function createDemoUsers() {
 
 export function createDemoPhotos() {
   return [
-    ["Aina Rahman", "Social doubles game", "Pickleball", "Great rally tonight!", "photo-pink", -1, "pending"],
-    ["Daniel Lim", "Beginner padel match", "Padel", "First win on court 2.", "photo-blue", -1, "pending"],
-    ["Sofia Tan", "Tennis doubles social", "Tennis", "Sunny evening set.", "photo-lilac", -2, "pending"],
+    ["Aina Rahman", "Social doubles game", "Pickleball", "Great rally tonight!", "photo-pink", -1, "approved"],
+    ["Daniel Lim", "Beginner padel match", "Padel", "First win on court 2.", "photo-blue", -1, "approved"],
+    ["Sofia Tan", "Tennis doubles social", "Tennis", "Sunny evening set.", "photo-lilac", -2, "approved"],
     ["Amir Hakim", "Doubles social game", "Badminton", "Full house at court 5.", "photo-yellow", -2, "approved"],
     ["Priya Nair", "5-a-side friendly", "Futsal", "Close 4-3 match.", "photo-green", -3, "approved"],
-    ["Mei Chen", "Easy evening group run", "Running", "5 km loop complete.", "photo-blue", -4, "rejected"],
+    ["Mei Chen", "Easy evening group run", "Running", "5 km loop complete.", "photo-blue", -4, "approved"],
   ].map((p, i) => ({
     id: String(200 + i),
     userId: "demo-user-00" + ((i % 6) + 1),

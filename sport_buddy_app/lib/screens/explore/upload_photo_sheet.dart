@@ -122,7 +122,7 @@ class _UploadPhotoSheetState extends State<UploadPhotoSheet> {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Photo submitted! Pending Admin moderation.'),
+          content: Text('Photo posted to the community feed!'),
         ),
       );
     } else if (state.errorMessage != null) {
@@ -301,6 +301,7 @@ class _UploadPhotoSheetState extends State<UploadPhotoSheet> {
                   const SizedBox(height: 6),
                   DropdownButtonFormField<int>(
                     initialValue: state.activities
+                            .where((a) => !a.isPending && !a.isRejected)
                             .any((a) => a.id == _activityId)
                         ? _activityId
                         : null,
@@ -308,7 +309,9 @@ class _UploadPhotoSheetState extends State<UploadPhotoSheet> {
                     decoration: const InputDecoration(
                       hintText: 'Choose an activity',
                     ),
-                    items: state.activities.map((a) {
+                    items: state.activities
+                        .where((a) => !a.isPending && !a.isRejected)
+                        .map((a) {
                       final sport = state.sportById(a.sportId);
                       return DropdownMenuItem(
                         value: a.id,
@@ -351,10 +354,10 @@ class _UploadPhotoSheetState extends State<UploadPhotoSheet> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: SportBuddyColors.warningBgOf(context),
+                      color: SportBuddyColors.infoBgOf(context),
                       borderRadius: SportBuddyRadii.row,
                       border: Border.all(
-                        color: SportBuddyColors.warningLineOf(context),
+                        color: SportBuddyColors.infoLineOf(context),
                         width: 1.5,
                       ),
                     ),
@@ -364,7 +367,7 @@ class _UploadPhotoSheetState extends State<UploadPhotoSheet> {
                         Icon(
                           Icons.info_outline_rounded,
                           size: 18,
-                          color: SportBuddyColors.warningInkOf(context),
+                          color: SportBuddyColors.infoInkOf(context),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -373,12 +376,12 @@ class _UploadPhotoSheetState extends State<UploadPhotoSheet> {
                                     _bytes != null &&
                                     _bytes!.length >
                                         DemoRepository.maxPersistedPhotoBytes
-                                ? 'New photos stay pending for Admin review. In Demo Mode, images over 200 KB are kept for this session only.'
-                                : 'New photos stay pending until Admin approves them for the public feed.',
+                                ? 'Photos publish directly to the community feed. In Demo Mode, images over 200 KB are kept for this session only.'
+                                : 'Photos publish directly to the community feed. Admins can remove inappropriate posts.',
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   height: 1.35,
-                                  color: SportBuddyColors.warningInkOf(context),
+                                  color: SportBuddyColors.infoInkOf(context),
                                   fontWeight: FontWeight.w600,
                                 ),
                           ),

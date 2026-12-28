@@ -96,14 +96,14 @@ export function updateDashboard() {
   document.querySelector("#active-players").textContent = state.users.filter((u) => !u.isSuspended).length;
   document.querySelector("#player-signups").textContent = state.totalSignups;
 
-  const pendingPhotos = state.photos.filter((p) => p.status === "pending").length;
-  const photosCard = document.querySelector("#photos-count")?.closest(".ledger-cell");
-  if (photosCard) photosCard.classList.toggle("ledger-cell-accent", pendingPhotos > 0);
-  document.querySelector("#photos-count").textContent = String(pendingPhotos).padStart(2, "0");
+  const pendingActivities = state.activities.filter((a) => a.status === "Pending").length;
+  const pendingCard = document.querySelector("#photos-count")?.closest(".ledger-cell");
+  if (pendingCard) pendingCard.classList.toggle("ledger-cell-accent", pendingActivities > 0);
+  document.querySelector("#photos-count").textContent = String(pendingActivities).padStart(2, "0");
   document.querySelector("#nav-activity-count").textContent = state.activities.length;
-  document.querySelector("#nav-photo-dot").hidden = pendingPhotos === 0;
+  document.querySelector("#nav-photo-dot").hidden = true;
   const notificationDot = document.querySelector("#notification-dot");
-  if (notificationDot) notificationDot.hidden = pendingPhotos === 0;
+  if (notificationDot) notificationDot.hidden = pendingActivities === 0;
   document.querySelector("#chart-total").textContent = state.totalSignups.toLocaleString("en-MY");
   document.querySelector("#popular-sports").innerHTML = popularSportsHTML();
   renderWeekdayBars();
@@ -120,7 +120,7 @@ export function updateDashboard() {
   setStatFoot("#total-activities", isLive ? "Live" : "Demo", isLive ? "Supabase activities" : "local preview");
   setStatFoot("#active-players", isLive ? (state.errors.users ? "Error" : "Live") : "Demo", isLive ? "active profiles" : "sample accounts");
   setStatFoot("#player-signups", isLive ? (state.errors.signups ? "Error" : "Live") : "Demo", isLive ? "joined sign-ups" : "sample sign-ups");
-  setStatFoot("#photos-count", isLive ? (state.errors.photos ? "Error" : "Live") : "Demo", pendingPhotos ? "needs review" : "all caught up");
+  setStatFoot("#photos-count", isLive ? (state.errors.activities ? "Error" : "Live") : "Demo", pendingActivities ? "needs approval" : "all caught up");
 
   const legendEl = document.querySelector(".chart-legend span:last-child");
   if (legendEl) legendEl.textContent = isLive ? "Live Supabase sign-ups by day" : "Demo mode data";

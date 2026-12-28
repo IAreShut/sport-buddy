@@ -110,7 +110,9 @@ class _HostActivitySheetState extends State<HostActivitySheet> {
     if (ok) {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Activity published!')),
+        const SnackBar(
+          content: Text('Activity submitted! Waiting for Admin approval.'),
+        ),
       );
     } else {
       setState(
@@ -403,7 +405,7 @@ class _HostActivitySheetState extends State<HostActivitySheet> {
                     ],
                     const SizedBox(height: 18),
                     NeoButton(
-                      label: 'Publish Activity',
+                      label: 'Submit for Approval',
                       icon: Icons.rocket_launch_rounded,
                       fullWidth: true,
                       loading: _submitting,

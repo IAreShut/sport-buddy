@@ -57,6 +57,23 @@ void main() {
       expect(cancelled.tone, BadgeTone.error);
       expect(completed.tone, BadgeTone.info);
     });
+
+    test('StatusBadge.forActivity maps pending and rejected statuses', () {
+      final pending = StatusBadge.forActivity(
+        isFull: false,
+        isAlmostFull: false,
+        label: 'Pending Approval',
+        status: 'pending',
+      );
+      final rejected = StatusBadge.forActivity(
+        isFull: false,
+        isAlmostFull: false,
+        label: 'Rejected',
+        status: 'rejected',
+      );
+      expect(pending.tone, BadgeTone.warning);
+      expect(rejected.tone, BadgeTone.error);
+    });
   });
 
   group('DemoSeed.matchVenue', () {

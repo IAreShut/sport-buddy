@@ -166,7 +166,6 @@ class SupabaseRepository implements SportRepository {
           .select(
             'id, title, sport_id, location, starts_at, max_players, status, created_by, created_at, description, latitude, longitude',
           )
-          .inFilter('status', ['open', 'full'])
           .order('starts_at', ascending: true);
     } catch (e) {
       if (!_isMissingColumnError(e)) rethrow;
@@ -175,7 +174,6 @@ class SupabaseRepository implements SportRepository {
           .select(
             'id, title, sport_id, location, starts_at, max_players, status, created_by, created_at',
           )
-          .inFilter('status', ['open', 'full'])
           .order('starts_at', ascending: true);
     }
 
@@ -240,7 +238,7 @@ class SupabaseRepository implements SportRepository {
       'location': location.trim(),
       'starts_at': startsAt.toUtc().toIso8601String(),
       'max_players': maxPlayers,
-      'status': 'open',
+      'status': 'pending',
       'created_by': host.id,
       'description': description.trim(),
       'latitude': latitude ?? preset?.latitude,
@@ -253,17 +251,10 @@ class SupabaseRepository implements SportRepository {
         .select()
         .single();
 
-    final activity = SportActivity.fromJson(
+    return SportActivity.fromJson(
       Map<String, dynamic>.from(inserted),
       hostName: host.fullName,
     );
-
-    try {
-      await joinActivity(activityId: activity.id, userId: host.id);
-      return activity.copyWith(joinedCount: 1, isJoinedByMe: true);
-    } catch (_) {
-      return activity;
-    }
   }
 
   @override
@@ -413,7 +404,7 @@ class SupabaseRepository implements SportRepository {
       rows = await _client
           .from('photo_submissions')
           .select()
-          .or('status.eq.approved,user_id.eq.$currentUserId')
+          .eq('status', 'approved')
           .order('created_at', ascending: false) as List<dynamic>;
     }
 
@@ -471,7 +462,7 @@ class SupabaseRepository implements SportRepository {
             'caption': caption.trim(),
             'image_path': path,
             'image_url': null,
-            'status': 'pending',
+            'status': 'approved',
             'reviewed_by': null,
           })
           .select()

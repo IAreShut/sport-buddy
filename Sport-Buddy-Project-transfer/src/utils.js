@@ -74,9 +74,9 @@ export function timeLabel(value) {
 
 export function statusClass(value) {
   if (value === "Full") return "status-full";
-  if (value === "Almost full") return "status-almost";
+  if (value === "Almost full" || value === "Pending") return "status-almost";
   if (value === "Draft") return "status-neutral";
-  if (value === "Cancelled") return "status-cancelled";
+  if (value === "Cancelled" || value === "Rejected") return "status-cancelled";
   if (value === "Completed" || value === "Ended") return "status-completed";
   return "status-open";
 }

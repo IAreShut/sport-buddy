@@ -62,7 +62,7 @@ void main() {
     expect(state.messagesFor(threadKey), isEmpty);
   });
 
-  test('uploadPhoto creates a pending photo visible to uploader', () async {
+  test('uploadPhoto publishes an approved photo directly to the feed', () async {
     final state = AppState(DemoRepository());
     await state.initialize();
     await state.signIn(
@@ -81,7 +81,7 @@ void main() {
     );
 
     expect(ok, isTrue);
-    expect(state.photos.first.isPending, isTrue);
+    expect(state.photos.first.isApproved, isTrue);
   });
 
   test('signOut clears all cached user data (H1)', () async {

@@ -28,7 +28,7 @@ flutter run -d edge `
 ```
 
 3. On Web, Google Maps JavaScript loads dynamically from `GOOGLE_MAPS_API_KEY` (no key needed in `web/index.html`) and falls back automatically to OpenStreetMap (`OSM Fallback`) if loading fails. For native Android Google Maps tiles, uncomment the API key `<meta-data>` in `android/app/src/main/AndroidManifest.xml` **before** setting `ENABLE_GOOGLE_MAPS=true`. Without that flag, the map safely defaults to OpenStreetMap (`flutter_map`) with an external Google Maps directions button.
-4. Uploaded activity photos use a **private** `activity-photos` Storage bucket rendered through short-lived signed URLs for pre-moderation privacy.
+4. Uploaded activity photos use a **private** `activity-photos` Storage bucket rendered through short-lived signed URLs and publish directly to the community feed (Admins can remove inappropriate photos). Member-hosted activities start as `pending` (`0/N` players) until an Admin approves them to `open` (auto-joining the host as `1/N`) or rejects them.
 
 ## Build Deliverables for Viva
 

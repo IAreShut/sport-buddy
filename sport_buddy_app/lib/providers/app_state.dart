@@ -119,11 +119,17 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  bool _isVisibleInUpcomingHome(SportActivity a) {
+    if (a.isUpcoming) return true;
+    final isMine = _currentUser != null && a.createdBy == _currentUser!.id;
+    return isMine && (a.isPending || a.isRejected) && !a.isPast;
+  }
+
   int get upcomingGamesCount =>
-      _activities.where((a) => a.isUpcoming).length;
+      _activities.where(_isVisibleInUpcomingHome).length;
 
   int get pastGamesCount =>
-      _activities.where((a) => !a.isUpcoming).length;
+      _activities.where((a) => !_isVisibleInUpcomingHome(a)).length;
 
   List<SportActivity> get filteredActivities {
     final q = _activityQuery.trim().toLowerCase();
@@ -131,8 +137,9 @@ class AppState extends ChangeNotifier {
       final matchesSport =
           _selectedSportId == null || a.sportId == _selectedSportId;
       if (!matchesSport) return false;
-      if (!_showPastGames && !a.isUpcoming) return false;
-      if (_showPastGames && a.isUpcoming) return false;
+      final inUpcoming = _isVisibleInUpcomingHome(a);
+      if (!_showPastGames && !inUpcoming) return false;
+      if (_showPastGames && inUpcoming) return false;
       if (q.isEmpty) return true;
       final sportName = sportById(a.sportId)?.name.toLowerCase() ?? '';
       return a.title.toLowerCase().contains(q) ||
@@ -151,6 +158,10 @@ class AppState extends ChangeNotifier {
     });
     return list;
   }
+
+  List<SportActivity> get myHostedActivities => _currentUser == null
+      ? const []
+      : _activities.where((a) => a.createdBy == _currentUser!.id).toList();
 
   List<SportActivity> get myJoinedActivities =>
       _activities.where((a) => a.isJoinedByMe).toList();

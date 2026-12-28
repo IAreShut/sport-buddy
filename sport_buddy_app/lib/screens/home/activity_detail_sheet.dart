@@ -544,28 +544,57 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: SportBuddyColors.softOf(context),
+                        color: activity.isRejected
+                            ? SportBuddyColors.errorBgOf(context)
+                            : activity.isPending
+                                ? SportBuddyColors.warningBgOf(context)
+                                : SportBuddyColors.softOf(context),
                         borderRadius: SportBuddyRadii.row,
                         border: Border.all(
-                          color: SportBuddyColors.lineOf(context),
+                          color: activity.isRejected
+                              ? SportBuddyColors.errorLineOf(context)
+                              : activity.isPending
+                                  ? SportBuddyColors.warningLineOf(context)
+                                  : SportBuddyColors.lineOf(context),
                           width: 1.5,
                         ),
                       ),
                       child: Row(
                         children: [
                           Icon(
-                            Icons.verified_outlined,
+                            activity.isRejected
+                                ? Icons.block_outlined
+                                : activity.isPending
+                                    ? Icons.hourglass_top_rounded
+                                    : Icons.verified_outlined,
                             size: 18,
-                            color: SportBuddyColors.pinkTextOf(context),
+                            color: activity.isRejected
+                                ? SportBuddyColors.errorInkOf(context)
+                                : activity.isPending
+                                    ? SportBuddyColors.warningInkOf(context)
+                                    : SportBuddyColors.pinkTextOf(context),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              activity.isUpcoming
-                                  ? "You're hosting this game"
-                                  : 'This hosted game is ${activity.effectiveStatus}',
+                              activity.isRejected
+                                  ? 'Rejected by Admin. Only you can see this activity.'
+                                  : activity.isPending
+                                      ? 'Waiting for Admin approval. Players can join once approved.'
+                                      : activity.isUpcoming
+                                          ? "You're hosting this game"
+                                          : 'This hosted game is ${activity.effectiveStatus}',
                               style: Theme.of(context).textTheme.labelMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700),
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: activity.isRejected
+                                        ? SportBuddyColors.errorInkOf(context)
+                                        : activity.isPending
+                                            ? SportBuddyColors.warningInkOf(
+                                                context,
+                                              )
+                                            : SportBuddyColors.inkOf(context),
+                                  ),
                             ),
                           ),
                         ],
@@ -574,7 +603,7 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        if (activity.isUpcoming) ...[
+                        if (activity.isUpcoming || activity.isPending) ...[
                           Expanded(
                             child: NeoButton(
                               label: 'Cancel Activity',
@@ -585,15 +614,16 @@ class _ActivityDetailSheetState extends State<ActivityDetailSheet> {
                               onPressed: () => _confirmCancel(activity),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          if (activity.isActive) const SizedBox(width: 10),
                         ],
-                        NeoButton(
-                          label: 'Photo',
-                          icon: Icons.add_a_photo_outlined,
-                          variant: NeoButtonVariant.secondary,
-                          compact: true,
-                          onPressed: () => _openUploadPhoto(activity),
-                        ),
+                        if (activity.isActive)
+                          NeoButton(
+                            label: 'Photo',
+                            icon: Icons.add_a_photo_outlined,
+                            variant: NeoButtonVariant.secondary,
+                            compact: true,
+                            onPressed: () => _openUploadPhoto(activity),
+                          ),
                       ],
                     ),
                   ] else

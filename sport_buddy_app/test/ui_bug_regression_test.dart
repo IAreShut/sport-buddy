@@ -13,7 +13,6 @@ import 'package:sport_buddy_app/screens/home/activity_detail_sheet.dart';
 import 'package:sport_buddy_app/screens/map/map_tab.dart';
 import 'package:sport_buddy_app/theme/sport_buddy_theme.dart';
 import 'package:sport_buddy_app/widgets/phone_frame_wrapper.dart';
-import 'package:sport_buddy_app/widgets/status_badge.dart';
 
 class _FakeRepo implements SportRepository {
   _FakeRepo({
@@ -139,7 +138,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('ExploreTab shows Rejected error badge for rejected photo', (tester) async {
+  testWidgets('ExploreTab Photo Feed shows published photos without moderation badges', (tester) async {
     final user = const AppUser(id: 'u-1', fullName: 'Aiman Hakim');
     final repo = _FakeRepo(
       user: user,
@@ -153,8 +152,19 @@ void main() {
           activityId: 1,
           activityTitle: 'Night Badminton',
           sportId: 4,
-          caption: 'Blurry shot',
-          status: 'rejected',
+          caption: 'Published shot',
+          status: 'approved',
+          createdAt: DateTime(2026, 12, 24),
+        ),
+        ActivityPhoto(
+          id: 100,
+          userId: 'u-1',
+          uploaderName: 'Aiman Hakim',
+          activityId: 1,
+          activityTitle: 'Hidden Pending',
+          sportId: 4,
+          caption: 'Should not appear',
+          status: 'pending',
           createdAt: DateTime(2026, 12, 24),
         ),
       ],
@@ -176,10 +186,11 @@ void main() {
     await tester.tap(find.text('Photo Feed'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rejected'), findsOneWidget);
+    expect(find.text('Published shot'), findsOneWidget);
+    expect(find.text('Should not appear'), findsNothing);
+    expect(find.text('Pending Moderation'), findsNothing);
     expect(find.text('Approved'), findsNothing);
-    final badge = tester.widget<StatusBadge>(find.byType(StatusBadge).first);
-    expect(badge.tone, BadgeTone.error);
+    expect(find.text('Rejected'), findsNothing);
   });
 
   testWidgets('ActivityDetailSheet does not duplicate You badge for host in live mode', (tester) async {

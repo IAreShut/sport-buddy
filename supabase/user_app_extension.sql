@@ -126,6 +126,30 @@ alter table public.activities
   add column if not exists latitude double precision,
   add column if not exists longitude double precision;
 
+-- Allow explicit 'pending' and 'rejected' statuses on activities for host approval.
+do $$
+declare
+  v_constraint record;
+begin
+  for v_constraint in
+    select c.conname
+    from pg_constraint c
+    join pg_class t on t.oid = c.conrelid
+    join pg_namespace n on n.oid = t.relnamespace
+    where n.nspname = 'public'
+      and t.relname = 'activities'
+      and c.contype = 'c'
+      and pg_get_constraintdef(c.oid) ilike '%status%'
+  loop
+    execute format('alter table public.activities drop constraint %I', v_constraint.conname);
+  end loop;
+
+  alter table public.activities
+    add constraint activities_status_check
+    check (status in ('draft', 'pending', 'open', 'full', 'cancelled', 'completed', 'rejected'));
+end;
+$$;
+
 drop policy if exists "Members read own hosted activities" on public.activities;
 create policy "Members read own hosted activities"
 on public.activities for select
@@ -138,7 +162,7 @@ on public.activities for insert
 to authenticated
 with check (
   created_by = (select auth.uid())
-  and status = 'open'
+  and status = 'pending'
   and max_players is not null
   and max_players >= 2
   and starts_at > now()
@@ -160,7 +184,7 @@ on public.activities for update
 to authenticated
 using (
   created_by = (select auth.uid())
-  and status in ('open', 'full', 'cancelled')
+  and status in ('pending', 'open', 'full', 'cancelled')
   and exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
@@ -169,10 +193,10 @@ using (
 )
 with check (
   created_by = (select auth.uid())
-  and status in ('open', 'full', 'cancelled')
+  and status in ('pending', 'open', 'full', 'cancelled')
 );
 
--- Keep capacity and open/full status consistent for both member hosts and admins.
+-- Keep capacity, approval rules, and open/full status consistent for hosts and admins.
 create or replace function public.validate_activity_capacity_update()
 returns trigger
 language plpgsql
@@ -182,6 +206,15 @@ as $$
 declare
   v_joined bigint;
 begin
+  if not coalesce(private.is_admin(), false) then
+    if old.status in ('pending', 'rejected') and new.status in ('open', 'full') then
+      raise exception 'Only admins may approve hosted activities';
+    end if;
+    if old.status in ('pending', 'rejected') and new.status = 'rejected' and old.status <> 'rejected' then
+      raise exception 'Only admins may reject hosted activities';
+    end if;
+  end if;
+
   select count(*)::bigint
     into v_joined
   from public.activity_signups s
@@ -208,6 +241,30 @@ drop trigger if exists trg_validate_activity_capacity_update on public.activitie
 create trigger trg_validate_activity_capacity_update
 before update on public.activities
 for each row execute procedure public.validate_activity_capacity_update();
+
+-- Automatically join the host when an admin approves a pending activity to open.
+create or replace function public.auto_join_host_on_approve()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.status = 'pending' and new.status = 'open' and new.created_by is not null then
+    insert into public.activity_signups (activity_id, user_id, status)
+    values (new.id, new.created_by, 'joined')
+    on conflict (activity_id, user_id) do update set status = 'joined';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.auto_join_host_on_approve() from public, anon, authenticated;
+
+drop trigger if exists trg_auto_join_host_on_approve on public.activities;
+create trigger trg_auto_join_host_on_approve
+after update of status on public.activities
+for each row execute procedure public.auto_join_host_on_approve();
 
 -- -----------------------------------------------------------------------------
 -- 3. ACTIVITY SIGNUPS: Live Participant Counts & Automatic Capacity Sync
@@ -438,30 +495,26 @@ as $$
   left join public.profiles p on p.id = ps.user_id
   left join public.activities a on a.id = ps.activity_id
   where ps.status = 'approved'
-     or ps.user_id = (select auth.uid())
      or coalesce(private.is_admin(), false)
-  order by
-    case when ps.status = 'pending' and ps.user_id = (select auth.uid()) then 0 else 1 end,
-    ps.created_at desc;
+  order by ps.created_at desc;
 $$;
 
 revoke all on function public.get_photo_feed() from public;
 grant execute on function public.get_photo_feed() to anon, authenticated;
 
--- Create private Storage bucket for pre-moderation photo privacy.
--- App renders images via short-lived signed URLs returned from Supabase Storage.
+-- Create private Storage bucket for activity photos rendered via short-lived signed URLs.
 insert into storage.buckets (id, name, public)
 values ('activity-photos', 'activity-photos', false)
 on conflict (id) do update set public = false;
 
--- Override base photo insert policy to block suspended users, cross-user path hijacking, and external URLs.
+-- Photos publish directly as approved; admin moderation applies to hosted activities instead.
 drop policy if exists "Members submit photos" on public.photo_submissions;
 create policy "Members submit photos"
 on public.photo_submissions for insert
 to authenticated
 with check (
   user_id = (select auth.uid())
-  and status = 'pending'
+  and status = 'approved'
   and reviewed_by is null
   and image_url is null
   and (image_path is null or image_path like (select auth.uid())::text || '/%')
@@ -798,6 +851,7 @@ grant execute on function public.get_community_messages(text) to authenticated;
 -- -----------------------------------------------------------------------------
 grant select, insert, delete on public.activity_comments to authenticated;
 grant select, insert, delete on public.community_messages to authenticated;
+grant delete on public.photo_submissions to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
 do $$

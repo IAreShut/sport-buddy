@@ -41,6 +41,7 @@ class ProfileTab extends StatelessWidget {
     final state = context.watch<AppState>();
     final user = state.currentUser;
     if (user == null) return const SizedBox.shrink();
+    final hosted = state.myHostedActivities;
     final joined = state.myJoinedActivities;
     final myPhotosCount =
         state.photos.where((p) => p.userId == user.id).length;
@@ -227,6 +228,85 @@ class ProfileTab extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 18),
+        Text(
+          'My Hosted Activities (${hosted.length})',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18),
+        ),
+        const SizedBox(height: 10),
+        if (hosted.isEmpty)
+          const EmptyStateCard(
+            icon: Icons.campaign_outlined,
+            title: 'No hosted games yet',
+            message: 'Tap Host on Home to submit a game for Admin approval.',
+          )
+        else
+          ...hosted.map((a) {
+            final sport = state.sportById(a.sportId);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: SportBuddyColors.softOf(context),
+                  borderRadius: SportBuddyRadii.row,
+                  border: Border.all(
+                    color: SportBuddyColors.lineOf(context),
+                    width: 2,
+                  ),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => _openDetail(context, a.id),
+                    borderRadius: SportBuddyRadii.row,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          SportIcon(
+                            slug: sport?.slug,
+                            size: 24,
+                            color: SportBuddyColors.inkOf(context),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  a.title,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(fontWeight: FontWeight.w800),
+                                ),
+                                Text(
+                                  '${DateFormat("EEE, d MMM · h:mm a").format(a.startsAt)} · ${a.location}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: SportBuddyColors.mutedOnPastelOf(
+                                          context,
+                                        ),
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          StatusBadge.forActivity(
+                            isFull: a.isFull,
+                            isAlmostFull: a.isAlmostFull,
+                            label: a.badgeLabel,
+                            status: a.effectiveStatus,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
         const SizedBox(height: 18),
         Text(
           'My Joined Activities (${joined.length})',

@@ -7,7 +7,7 @@ export const state = {
   view: "dashboard",
   dashboardStatus: "All",
   editId: null,
-  photoTab: "pending",
+  photoTab: "all",
   activityQuery: "",
   activitySport: "All",
   activityStatus: "All",
