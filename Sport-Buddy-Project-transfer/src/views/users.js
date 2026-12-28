@@ -12,10 +12,10 @@ export function renderUsersPage() {
   return (
     pageHeading("Users", "Review community member accounts and manage suspension status.") +
     sourceNote +
-    '<div class="mini-stat-row">' +
-    '<div class="mini-stat"><span>Total accounts</span><strong>' + state.users.length + "</strong></div>" +
-    '<div class="mini-stat"><span>Active</span><strong>' + state.users.filter((u) => !u.isSuspended).length + "</strong></div>" +
-    '<div class="mini-stat"><span>Suspended</span><strong>' + state.users.filter((u) => u.isSuspended).length + "</strong></div>" +
+    '<div class="ledger-strip ledger-strip-3">' +
+    '<div class="ledger-cell"><div class="stat-top">Total accounts</div><div class="stat-value">' + state.users.length + '</div></div>' +
+    '<div class="ledger-cell"><div class="stat-top">Active</div><div class="stat-value">' + state.users.filter((u) => !u.isSuspended).length + '</div></div>' +
+    '<div class="ledger-cell"><div class="stat-top">Suspended</div><div class="stat-value">' + state.users.filter((u) => u.isSuspended).length + '</div></div>' +
     "</div>" +
     '<section class="panel full-panel"><div class="screen-toolbar">' +
     '<label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="user-search" type="search" placeholder="Search name, email, or location..." aria-label="Search users"></label>' +

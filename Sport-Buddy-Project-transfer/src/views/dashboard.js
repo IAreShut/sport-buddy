@@ -97,6 +97,8 @@ export function updateDashboard() {
   document.querySelector("#player-signups").textContent = state.totalSignups;
 
   const pendingPhotos = state.photos.filter((p) => p.status === "pending").length;
+  const photosCard = document.querySelector("#photos-count")?.closest(".ledger-cell");
+  if (photosCard) photosCard.classList.toggle("ledger-cell-accent", pendingPhotos > 0);
   document.querySelector("#photos-count").textContent = String(pendingPhotos).padStart(2, "0");
   document.querySelector("#nav-activity-count").textContent = state.activities.length;
   document.querySelector("#nav-photo-dot").hidden = pendingPhotos === 0;

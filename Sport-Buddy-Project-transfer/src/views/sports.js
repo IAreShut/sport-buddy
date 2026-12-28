@@ -32,10 +32,10 @@ export function renderSportsPage() {
   return (
     pageHeading("Sports categories", "Manage sports available across the mobile app and admin panel.", "Add category", "create-sport") +
     sourceNote +
-    '<div class="mini-stat-row">' +
-    '<div class="mini-stat"><span>Total categories</span><strong>' + state.categories.length + "</strong></div>" +
-    '<div class="mini-stat"><span>Active</span><strong>' + state.categories.filter((s) => s.active).length + "</strong></div>" +
-    '<div class="mini-stat"><span>Data source</span><strong>' + (state.mode === "live" ? "Live" : "Demo") + "</strong></div>" +
+    '<div class="ledger-strip ledger-strip-3">' +
+    '<div class="ledger-cell"><div class="stat-top">Total categories</div><div class="stat-value">' + state.categories.length + '</div></div>' +
+    '<div class="ledger-cell"><div class="stat-top">Active</div><div class="stat-value">' + state.categories.filter((s) => s.active).length + '</div></div>' +
+    '<div class="ledger-cell"><div class="stat-top">Data source</div><div class="stat-value">' + (state.mode === "live" ? "Live" : "Demo") + '</div></div>' +
     "</div>" +
     '<section class="category-grid">' +
     (cards || '<article class="panel empty-panel">No sports categories found.</article>') +

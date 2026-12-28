@@ -143,7 +143,7 @@ function setDate() {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(now).toUpperCase();
+  }).format(now);
   document.querySelector("#greeting").textContent =
     now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening";
 }

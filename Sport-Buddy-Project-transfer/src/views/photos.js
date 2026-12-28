@@ -68,10 +68,10 @@ export function renderPhotosPage() {
   return (
     pageHeading("Photo review", "Moderate community activity photos before they appear in the public feed.") +
     sourceNote +
-    '<div class="mini-stat-row">' +
-    '<div class="mini-stat"><span>Waiting for review</span><strong>' + pending + "</strong></div>" +
-    '<div class="mini-stat"><span>Approved</span><strong>' + approved + "</strong></div>" +
-    '<div class="mini-stat"><span>Rejected</span><strong>' + rejected + "</strong></div>" +
+    '<div class="ledger-strip ledger-strip-3">' +
+    '<div class="ledger-cell' + (pending > 0 ? " ledger-cell-accent" : "") + '"><div class="stat-top">Waiting for review</div><div class="stat-value">' + pending + '</div></div>' +
+    '<div class="ledger-cell"><div class="stat-top">Approved</div><div class="stat-value">' + approved + '</div></div>' +
+    '<div class="ledger-cell"><div class="stat-top">Rejected</div><div class="stat-value">' + rejected + '</div></div>' +
     "</div>" +
     '<div class="filter-tabs">' +
     '<button type="button" data-photo-filter="pending" class="' + (state.photoTab === "pending" ? "selected" : "") + '">Pending <span>' + pending + "</span></button>" +

@@ -38,8 +38,8 @@ export function renderReportsPage() {
   const ranks = places
     .slice(0, 5)
     .map(
-      (p, i) =>
-        '<div class="location-rank"><span class="rank-number">0' + (i + 1) + "</span><span>" +
+      (p) =>
+        '<div class="location-rank"><span>' +
         escapeHTML(p[0]) + "</span><strong>" + p[1] + " " + (p[1] === 1 ? "activity" : "activities") + "</strong></div>",
     )
     .join("");
@@ -55,11 +55,11 @@ export function renderReportsPage() {
     '<button class="secondary-button" data-action="export-csv" type="button">Export CSV</button>' +
     '<button class="primary-button" data-action="generate-report" type="button">Generate report</button>' +
     "</div></section>" +
-    '<div class="reports-stats">' +
-    '<article class="report-stat report-pink"><span>Activities</span><strong>' + state.activities.length + "</strong><small>" + recordLabel + "</small></article>" +
-    '<article class="report-stat report-blue"><span>Players joined</span><strong>' + totalPlayers.toLocaleString("en-MY") + "</strong><small>Active sign-ups</small></article>" +
-    '<article class="report-stat report-lilac"><span>Active members</span><strong>' + state.users.filter((u) => !u.isSuspended).length + "</strong><small>Not suspended</small></article>" +
-    '<article class="report-stat report-yellow"><span>Avg. players / activity</span><strong>' + (state.activities.length ? (totalPlayers / state.activities.length).toFixed(1) : "0") + "</strong><small>Average sign-ups</small></article>" +
+    '<div class="ledger-strip">' +
+    '<article class="ledger-cell"><div class="stat-top">Activities</div><div class="stat-value">' + state.activities.length + '</div><div class="stat-foot"><span>' + recordLabel + "</span></div></article>" +
+    '<article class="ledger-cell"><div class="stat-top">Players joined</div><div class="stat-value">' + totalPlayers.toLocaleString("en-MY") + '</div><div class="stat-foot"><span>Active sign-ups</span></div></article>' +
+    '<article class="ledger-cell"><div class="stat-top">Active members</div><div class="stat-value">' + state.users.filter((u) => !u.isSuspended).length + '</div><div class="stat-foot"><span>Not suspended</span></div></article>' +
+    '<article class="ledger-cell"><div class="stat-top">Avg. players / activity</div><div class="stat-value">' + (state.activities.length ? (totalPlayers / state.activities.length).toFixed(1) : "0") + '</div><div class="stat-foot"><span>Average sign-ups</span></div></article>' +
     "</div>" +
     '<div class="report-grid">' +
     '<section class="panel report-panel"><div class="panel-heading"><div><h2>Activities by sport</h2><p class="panel-subtitle">Count of activities by category</p></div></div>' +
