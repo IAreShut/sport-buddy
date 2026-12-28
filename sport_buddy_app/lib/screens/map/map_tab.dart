@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import 'package:latlong2/latlong.dart';
@@ -9,6 +10,7 @@ import '../../config/app_config.dart';
 import '../../data/demo_seed.dart';
 import '../../models/models.dart';
 import '../../providers/app_state.dart';
+import '../../services/google_maps_loader.dart';
 import '../../theme/sport_buddy_theme.dart';
 import '../../widgets/neo_button.dart';
 import '../../widgets/sport_chip.dart';
@@ -28,6 +30,29 @@ class _MapTabState extends State<MapTab> {
   int? _selectedActivityId;
   final _osmController = MapController();
   gmaps.GoogleMapController? _googleController;
+  bool _mapsLoading = false;
+  bool _mapsFailed = false;
+
+  bool get _useGoogleMaps =>
+      AppConfig.hasGoogleMapsKey && !_mapsLoading && !_mapsFailed;
+
+  @override
+  void initState() {
+    super.initState();
+    if (AppConfig.hasGoogleMapsKey && kIsWeb) {
+      _mapsLoading = true;
+      _loadWebGoogleMaps();
+    }
+  }
+
+  Future<void> _loadWebGoogleMaps() async {
+    final ready = await ensureGoogleMapsLoaded(AppConfig.googleMapsApiKey);
+    if (!mounted) return;
+    setState(() {
+      _mapsLoading = false;
+      _mapsFailed = !ready;
+    });
+  }
 
   static const _regions = [
     ('All', LatLng(2.75, 101.85), 8.2),
@@ -59,7 +84,7 @@ class _MapTabState extends State<MapTab> {
       _selectedActivityId = null;
     });
     if (!hasMapped) return;
-    if (AppConfig.hasGoogleMapsKey) {
+    if (_useGoogleMaps) {
       _googleController?.animateCamera(
         gmaps.CameraUpdate.newLatLngZoom(
           gmaps.LatLng(center.latitude, center.longitude),
@@ -145,7 +170,8 @@ class _MapTabState extends State<MapTab> {
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
               StatusBadge(
-                label: '${mapped.length} venues',
+                label:
+                    '${mapped.length} ${mapped.length == 1 ? "venue" : "venues"}',
                 tone: BadgeTone.info,
               ),
             ],
@@ -164,7 +190,7 @@ class _MapTabState extends State<MapTab> {
                     onTap: () {
                       final hasRegionPins = state.activities.any(
                         (a) =>
-                            a.isActive &&
+                            a.isUpcoming &&
                             a.latitude != null &&
                             a.longitude != null &&
                             _matchesRegion(a, name),
@@ -200,7 +226,28 @@ class _MapTabState extends State<MapTab> {
                         ),
                       ),
                     )
-                  else if (AppConfig.hasGoogleMapsKey)
+                  else if (AppConfig.hasGoogleMapsKey && _mapsLoading)
+                    Center(
+                      child: Semantics(
+                        liveRegion: true,
+                        label: 'Loading Google Maps',
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const CircularProgressIndicator(
+                              color: SportBuddyColors.pink,
+                              strokeWidth: 2.5,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Loading Google Maps...',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else if (_useGoogleMaps)
                     gmaps.GoogleMap(
                       onMapCreated: (controller) =>
                           _googleController = controller,
@@ -283,10 +330,17 @@ class _MapTabState extends State<MapTab> {
                     top: 10,
                     right: 10,
                     child: StatusBadge(
-                      label: AppConfig.hasGoogleMapsKey
+                      label: _useGoogleMaps
                           ? 'Google Maps'
-                          : 'OSM Preview',
-                      tone: BadgeTone.info,
+                          : AppConfig.hasGoogleMapsKey && _mapsFailed
+                              ? 'OSM Fallback'
+                              : 'OSM Preview',
+                      tone: AppConfig.hasGoogleMapsKey && _mapsFailed
+                          ? BadgeTone.warning
+                          : BadgeTone.info,
+                      icon: AppConfig.hasGoogleMapsKey && _mapsFailed
+                          ? Icons.warning_amber_rounded
+                          : null,
                     ),
                   ),
                   if (hasOverlappingPins)

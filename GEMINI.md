@@ -36,7 +36,7 @@
 - **Flutter Cross-Platform Constraints (`sport_buddy_app/`):**
   - Use `package:material_ui/material_ui.dart` (Flutter 3.50.4 convention — avoids `package:flutter/material.dart` deprecation and `google_fonts` `TextTheme` mismatch).
   - NEVER import `dart:io`; use `Image.memory(bytes)` / `uploadBinary()` so Android and Web preview both work cleanly.
-  - Use `google_maps_flutter` only when both `ENABLE_GOOGLE_MAPS=true` and `GOOGLE_MAPS_API_KEY` are provided (after uncommenting native/web platform config); otherwise fall back cleanly to `flutter_map` (OpenStreetMap) + external Google Maps URL launch.
+  - Use `google_maps_flutter` only when both `ENABLE_GOOGLE_MAPS=true` and `GOOGLE_MAPS_API_KEY` are provided; Web loads Google Maps JS dynamically and falls back automatically to `flutter_map` (`OSM Fallback`) if loading fails, while native Android requires uncommenting `AndroidManifest.xml`. Without those flags, fall back cleanly to `flutter_map` (OpenStreetMap) + external Google Maps URL launch.
   - Do NOT add weather widgets or OpenWeather API.
 - **Supabase Security (`sport_buddy_app/` & `Sport-Buddy-Project-transfer/`):**
   - Never commit or expose `.env`, `.env.local`, or secret/service-role keys in client code; pass keys via `--dart-define` (Flutter) or `.env.local` (Vite).

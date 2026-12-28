@@ -10,6 +10,7 @@ import 'package:sport_buddy_app/models/models.dart';
 import 'package:sport_buddy_app/providers/app_state.dart';
 import 'package:sport_buddy_app/screens/explore/explore_tab.dart';
 import 'package:sport_buddy_app/screens/home/activity_detail_sheet.dart';
+import 'package:sport_buddy_app/screens/map/map_tab.dart';
 import 'package:sport_buddy_app/theme/sport_buddy_theme.dart';
 import 'package:sport_buddy_app/widgets/phone_frame_wrapper.dart';
 import 'package:sport_buddy_app/widgets/status_badge.dart';
@@ -241,5 +242,46 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Ok'), findsOneWidget);
+  });
+
+  testWidgets('MapTab displays singular venue label and OSM Preview badge', (tester) async {
+    final user = const AppUser(id: 'u-1', fullName: 'Aiman Hakim');
+    final repo = _FakeRepo(
+      user: user,
+      sports: DemoSeed.sports,
+      activities: [
+        SportActivity(
+          id: 1,
+          title: 'KLCC Run',
+          sportId: 6,
+          location: 'KLCC Park Running Track',
+          startsAt: DateTime.now().add(const Duration(days: 2)),
+          maxPlayers: 10,
+          status: 'open',
+          createdBy: 'u-1',
+          latitude: 3.1556,
+          longitude: 101.7155,
+          joinedCount: 1,
+        ),
+      ],
+      photos: const [],
+    );
+    final state = AppState(repo);
+    await state.initialize();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+          theme: SportBuddyTheme.light,
+          home: const Scaffold(body: MapTab()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('1 venue'), findsOneWidget);
+    expect(find.text('1 venues'), findsNothing);
+    expect(find.text('OSM Preview'), findsOneWidget);
   });
 }

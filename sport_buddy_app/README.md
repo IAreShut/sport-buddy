@@ -27,7 +27,7 @@ flutter run -d edge `
   --dart-define=GOOGLE_MAPS_API_KEY=your-google-maps-api-key
 ```
 
-3. For native Android/Web Google Maps tiles, uncomment the API key `<meta-data>` in `android/app/src/main/AndroidManifest.xml` (or `<script>` in `web/index.html`) **before** setting `ENABLE_GOOGLE_MAPS=true`. Without that flag, the map safely defaults to OpenStreetMap (`flutter_map`) with an external Google Maps directions button.
+3. On Web, Google Maps JavaScript loads dynamically from `GOOGLE_MAPS_API_KEY` (no key needed in `web/index.html`) and falls back automatically to OpenStreetMap (`OSM Fallback`) if loading fails. For native Android Google Maps tiles, uncomment the API key `<meta-data>` in `android/app/src/main/AndroidManifest.xml` **before** setting `ENABLE_GOOGLE_MAPS=true`. Without that flag, the map safely defaults to OpenStreetMap (`flutter_map`) with an external Google Maps directions button.
 4. Uploaded activity photos use a **private** `activity-photos` Storage bucket rendered through short-lived signed URLs for pre-moderation privacy.
 
 ## Build Deliverables for Viva
