@@ -1,0 +1,97 @@
+name: Deploy Sport Buddy to Vercel
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      FLUTTER_VERSION: "3.50.4"
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required secrets
+        shell: bash
+        run: |
+          missing=()
+          for var in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY SUPABASE_URL SUPABASE_ANON_KEY; do
+            if [ -z "${!var}" ]; then
+              missing+=("$var")
+            fi
+          done
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "Missing required GitHub Actions secrets: ${missing[*]}"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: Sport-Buddy-Project-transfer/package-lock.json
+
+      - name: Install and build Admin Dashboard (Vite)
+        working-directory: Sport-Buddy-Project-transfer
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: "stable"
+          cache: true
+
+      - name: Install and build User App (Flutter Web)
+        working-directory: sport_buddy_app
+        run: |
+          flutter pub get
+          if [ -n "$GOOGLE_MAPS_API_KEY" ]; then
+            ENABLE_MAPS=true
+          else
+            ENABLE_MAPS=false
+          fi
+          flutter build web --release --base-href=/app/ \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=ENABLE_GOOGLE_MAPS="$ENABLE_MAPS" \
+            --dart-define=GOOGLE_MAPS_API_KEY="$GOOGLE_MAPS_API_KEY"
+
+      - name: Assemble combined site
+        run: |
+          rm -rf dist-site
+          mkdir -p dist-site/admin dist-site/app
+          cp index.html dist-site/index.html
+          cp -r img dist-site/img
+          cp vercel.json dist-site/vercel.json
+          cp -r Sport-Buddy-Project-transfer/dist/. dist-site/admin/
+          cp -r sport_buddy_app/build/web/. dist-site/app/
+
+      - name: Link Vercel project metadata
+        run: |
+          mkdir -p dist-site/.vercel
+          printf '{"projectId":"%s","orgId":"%s"}\n' "$VERCEL_PROJECT_ID" "$VERCEL_ORG_ID" > dist-site/.vercel/project.json
+
+      - name: Deploy static bundle to Vercel production
+        working-directory: dist-site
+        run: npx --yes vercel@latest deploy --prod --yes

@@ -19,3 +19,5 @@ build/
 .dart_tool/
 node_modules/
 dist/
+dist-site/
+.vercel/
