@@ -9,7 +9,6 @@ import '../../widgets/neo_button.dart';
 import '../../widgets/sport_chip.dart';
 import '../../widgets/sport_icon.dart';
 import '../../widgets/ui_states.dart';
-import '../chats/chat_room_screen.dart';
 import 'photo_feed_section.dart';
 import 'upload_photo_sheet.dart';
 
@@ -34,21 +33,6 @@ class _ExploreTabState extends State<ExploreTab> {
       backgroundColor: Colors.transparent,
       sheetAnimationStyle: SportBuddyMotion.sheetStyle(context),
       builder: (_) => const UploadPhotoSheet(),
-    );
-  }
-
-  void _messagePlayer(AppUser mate) {
-    final me = context.read<AppState>().currentUser;
-    if (me == null) return;
-    final threadKey = buildDirectThreadKey(me.id, mate.id);
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ChatRoomScreen(
-          threadKey: threadKey,
-          title: mate.fullName,
-          subtitle: mate.skillLevel,
-        ),
-      ),
     );
   }
 
@@ -290,12 +274,6 @@ class _ExploreTabState extends State<ExploreTab> {
                     ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            NeoButton(
-              label: 'Message',
-              compact: true,
-              onPressed: () => _messagePlayer(mate),
             ),
           ],
         ),

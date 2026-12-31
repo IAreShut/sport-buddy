@@ -132,69 +132,6 @@ class ActivityPhoto {
   };
 }
 
-class CommunityMessage {
-  const CommunityMessage({
-    required this.id,
-    required this.threadKey,
-    required this.senderId,
-    required this.senderName,
-    required this.body,
-    required this.createdAt,
-  });
-
-  final int id;
-  final String threadKey;
-  final String senderId;
-  final String senderName;
-  final String body;
-  final DateTime createdAt;
-
-  factory CommunityMessage.fromJson(
-    Map<String, dynamic> json, {
-    String senderName = 'Sport Buddy Player',
-  }) {
-    return CommunityMessage(
-      id: (json['id'] as num).toInt(),
-      threadKey: (json['thread_key'] ?? '').toString(),
-      senderId: (json['sender_id'] ?? '').toString(),
-      senderName: (json['sender_name'] as String?) ?? senderName,
-      body: (json['body'] ?? '').toString(),
-      createdAt:
-          DateTime.tryParse((json['created_at'] ?? '').toString())?.toLocal() ??
-          DateTime.now(),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'thread_key': threadKey,
-    'sender_id': senderId,
-    'sender_name': senderName,
-    'body': body,
-    'created_at': createdAt.toUtc().toIso8601String(),
-  };
-}
-
-class ChatThreadSummary {
-  const ChatThreadSummary({
-    required this.threadKey,
-    required this.title,
-    required this.subtitle,
-    required this.emoji,
-    this.lastMessage,
-    this.lastMessageAt,
-    this.isDirect = false,
-  });
-
-  final String threadKey;
-  final String title;
-  final String subtitle;
-  final String emoji;
-  final String? lastMessage;
-  final DateTime? lastMessageAt;
-  final bool isDirect;
-}
-
 class VenuePreset {
   const VenuePreset({
     required this.name,
@@ -209,9 +146,4 @@ class VenuePreset {
   final String region;
   final double latitude;
   final double longitude;
-}
-
-String buildDirectThreadKey(String uidA, String uidB) {
-  final ids = [uidA, uidB]..sort();
-  return 'dm:${ids[0]}_${ids[1]}';
 }

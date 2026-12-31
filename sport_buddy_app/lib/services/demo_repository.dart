@@ -19,7 +19,6 @@ class DemoRepository implements SportRepository {
   static const String _kComments = 'sb_demo_comments';
   static const String _kPhotos = 'sb_demo_photos';
   static const String _kPhotoBytes = 'sb_demo_photo_bytes';
-  static const String _kMessages = 'sb_demo_messages';
 
   SharedPreferences? _prefs;
   final Map<int, Uint8List> _photoMemoryBytes = {};
@@ -32,7 +31,6 @@ class DemoRepository implements SportRepository {
   List<ActivityComment> _comments = [];
   List<ActivityPhoto> _photos = [];
   Map<String, String> _persistedPhotoBase64 = {};
-  List<CommunityMessage> _messages = [];
   bool _loaded = false;
 
   @override
@@ -76,11 +74,6 @@ class DemoRepository implements SportRepository {
     _persistedPhotoBase64 = _decodeStringMap(
       _prefs?.getString(_kPhotoBytes),
       () => {},
-    );
-    _messages = _decodeList(
-      _prefs?.getString(_kMessages),
-      (json) => CommunityMessage.fromJson(json),
-      DemoSeed.messages,
     );
     _loaded = true;
   }
@@ -170,10 +163,6 @@ class DemoRepository implements SportRepository {
       jsonEncode(_photos.map((e) => e.toJson()).toList()),
     );
     await prefs.setString(_kPhotoBytes, jsonEncode(_persistedPhotoBase64));
-    await prefs.setString(
-      _kMessages,
-      jsonEncode(_messages.map((e) => e.toJson()).toList()),
-    );
   }
 
   @override
@@ -536,36 +525,6 @@ class DemoRepository implements SportRepository {
   }
 
   @override
-  Future<List<CommunityMessage>> fetchMessages(String threadKey) async {
-    await _ensureLoaded();
-    return _messages.where((m) => m.threadKey == threadKey).toList()
-      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-  }
-
-  @override
-  Future<CommunityMessage> sendMessage({
-    required String threadKey,
-    required AppUser sender,
-    required String body,
-  }) async {
-    await _ensureLoaded();
-    final nextId = _messages.isEmpty
-        ? 1
-        : _messages.map((m) => m.id).reduce((a, b) => a > b ? a : b) + 1;
-    final message = CommunityMessage(
-      id: nextId,
-      threadKey: threadKey,
-      senderId: sender.id,
-      senderName: sender.fullName,
-      body: body.trim(),
-      createdAt: DateTime.now(),
-    );
-    _messages = [..._messages, message];
-    await _persist();
-    return message;
-  }
-
-  @override
   Future<void> resetDemoData() async {
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     await prefs.remove(_kCurrentUserId);
@@ -576,7 +535,6 @@ class DemoRepository implements SportRepository {
     await prefs.remove(_kComments);
     await prefs.remove(_kPhotos);
     await prefs.remove(_kPhotoBytes);
-    await prefs.remove(_kMessages);
     _photoMemoryBytes.clear();
     _sessionOnlyPhotoIds.clear();
     _persistedPhotoBase64.clear();
@@ -588,7 +546,6 @@ class DemoRepository implements SportRepository {
     _signupsByActivity = _defaultSignups();
     _comments = DemoSeed.comments();
     _photos = DemoSeed.photos();
-    _messages = DemoSeed.messages();
     await _persist();
   }
 }

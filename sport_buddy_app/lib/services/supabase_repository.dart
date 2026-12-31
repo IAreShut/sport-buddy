@@ -6,6 +6,7 @@ import '../config/app_config.dart';
 import '../data/demo_seed.dart';
 import '../data/sport_repository.dart';
 import '../models/models.dart';
+import '../utils/error_messages.dart';
 
 class SupabaseRepository implements SportRepository {
   SupabaseRepository(this._client);
@@ -72,10 +73,15 @@ class SupabaseRepository implements SportRepository {
     required String email,
     required String password,
   }) async {
-    final response = await _client.auth.signInWithPassword(
-      email: email.trim(),
-      password: password,
-    );
+    final AuthResponse response;
+    try {
+      response = await _client.auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
+      );
+    } catch (e) {
+      throw Exception(formatUserError(e));
+    }
     final user = response.user;
     if (user == null) {
       throw Exception('Sign in failed. Please check your credentials.');
@@ -98,16 +104,21 @@ class SupabaseRepository implements SportRepository {
     required List<int> favouriteSportIds,
   }) async {
     final normalizedEmail = email.trim();
-    final response = await _client.auth.signUp(
-      email: normalizedEmail,
-      password: password,
-      data: {
-        'full_name': fullName.trim(),
-        'location': location.trim(),
-        'skill_level': skillLevel,
-        'favourite_sport_ids': favouriteSportIds,
-      },
-    );
+    final AuthResponse response;
+    try {
+      response = await _client.auth.signUp(
+        email: normalizedEmail,
+        password: password,
+        data: {
+          'full_name': fullName.trim(),
+          'location': location.trim(),
+          'skill_level': skillLevel,
+          'favourite_sport_ids': favouriteSportIds,
+        },
+      );
+    } catch (e) {
+      throw Exception(formatUserError(e));
+    }
     final user = response.user;
     if (user == null) {
       throw Exception('Registration failed. Please try again.');
@@ -485,61 +496,6 @@ class SupabaseRepository implements SportRepository {
       'activity_title': activityTitle,
       'sport_id': sportId,
     }).copyWith(imagePath: path, imageUrl: signedUrl, memoryBytes: bytes);
-  }
-
-  @override
-  Future<List<CommunityMessage>> fetchMessages(String threadKey) async {
-    try {
-      final rows = await _client.rpc(
-        'get_community_messages',
-        params: {'p_thread_key': threadKey},
-      );
-      return (rows as List<dynamic>)
-          .map(
-            (raw) => CommunityMessage.fromJson(
-              Map<String, dynamic>.from(raw as Map),
-            ),
-          )
-          .toList();
-    } catch (e) {
-      if (!_isMissingRpcError(e)) rethrow;
-      // Fallback if get_community_messages RPC has not been deployed yet.
-      final rows = await _client
-          .from('community_messages')
-          .select()
-          .eq('thread_key', threadKey)
-          .order('created_at', ascending: true);
-      final currentId = _client.auth.currentUser?.id;
-      return (rows as List<dynamic>).map((raw) {
-        final map = Map<String, dynamic>.from(raw as Map);
-        final isMine = map['sender_id'] == currentId;
-        return CommunityMessage.fromJson(
-          map,
-          senderName: isMine ? 'You' : 'Teammate',
-        );
-      }).toList();
-    }
-  }
-
-  @override
-  Future<CommunityMessage> sendMessage({
-    required String threadKey,
-    required AppUser sender,
-    required String body,
-  }) async {
-    final row = await _client
-        .from('community_messages')
-        .insert({
-          'thread_key': threadKey,
-          'sender_id': sender.id,
-          'body': body.trim(),
-        })
-        .select()
-        .single();
-    return CommunityMessage.fromJson(
-      Map<String, dynamic>.from(row),
-      senderName: sender.fullName,
-    );
   }
 
   @override

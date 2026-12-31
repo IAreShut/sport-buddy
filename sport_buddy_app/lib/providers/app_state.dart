@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/sport_repository.dart';
 import '../models/models.dart';
+import '../utils/error_messages.dart';
 
 class AppState extends ChangeNotifier {
   AppState(this._repo);
@@ -27,11 +28,7 @@ class AppState extends ChangeNotifier {
   List<ActivityPhoto> _photos = [];
 
   final Map<int, List<ActivityComment>> _commentsByActivity = {};
-  final Map<String, List<CommunityMessage>> _messagesByThread = {};
-  final Map<String, int> _messageLoadSeq = {};
   final Set<int> _loadingCommentIds = {};
-  final Set<String> _loadingMessageKeys = {};
-  final List<Timer> _demoReplyTimers = [];
   StreamSubscription<void>? _authSub;
 
   int? _selectedSportId;
@@ -58,27 +55,14 @@ class AppState extends ChangeNotifier {
 
   bool isLoadingComments(int activityId) =>
       _loadingCommentIds.contains(activityId);
-  bool isLoadingMessages(String threadKey) =>
-      _loadingMessageKeys.contains(threadKey);
-
-  void _cancelDemoReplyTimers() {
-    for (final timer in _demoReplyTimers) {
-      timer.cancel();
-    }
-    _demoReplyTimers.clear();
-  }
 
   void _clearSessionState() {
-    _cancelDemoReplyTimers();
     _currentUser = null;
     _activities = [];
     _teammates = [];
     _photos = [];
     _commentsByActivity.clear();
-    _messagesByThread.clear();
-    _messageLoadSeq.clear();
     _loadingCommentIds.clear();
-    _loadingMessageKeys.clear();
     _selectedSportId = null;
     _activityQuery = '';
     _showPastGames = false;
@@ -95,7 +79,6 @@ class AppState extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _authSub?.cancel();
-    _cancelDemoReplyTimers();
     super.dispose();
   }
 
@@ -169,66 +152,6 @@ class AppState extends ChangeNotifier {
   List<ActivityComment> commentsFor(int activityId) =>
       _commentsByActivity[activityId] ?? const [];
 
-  List<CommunityMessage> messagesFor(String threadKey) =>
-      _messagesByThread[threadKey] ?? const [];
-
-  List<ChatThreadSummary> get chatThreads {
-    final items = <ChatThreadSummary>[
-      ChatThreadSummary(
-        threadKey: 'community:general',
-        title: 'Sport Buddy Community',
-        subtitle: 'Open chat for all Malaysian players',
-        emoji: '💬',
-        lastMessage: messagesFor('community:general').isNotEmpty
-            ? messagesFor('community:general').last.body
-            : 'Say hi to the community!',
-        lastMessageAt: messagesFor('community:general').isNotEmpty
-            ? messagesFor('community:general').last.createdAt
-            : null,
-      ),
-    ];
-
-    for (final sport in _sports) {
-      final key = 'sport:${sport.slug}';
-      final msgs = messagesFor(key);
-      items.add(
-        ChatThreadSummary(
-          threadKey: key,
-          title: '${sport.name} Crew',
-          subtitle: 'Find courts and extra players',
-          emoji: sport.icon,
-          lastMessage: msgs.isNotEmpty ? msgs.last.body : 'Tap to start chatting',
-          lastMessageAt: msgs.isNotEmpty ? msgs.last.createdAt : null,
-        ),
-      );
-    }
-
-    final me = _currentUser;
-    if (me != null) {
-      for (final mate in _teammates) {
-        final key = buildDirectThreadKey(me.id, mate.id);
-        final msgs = messagesFor(key);
-        final firstSport = mate.favouriteSportIds.isNotEmpty
-            ? sportById(mate.favouriteSportIds.first)
-            : null;
-        items.add(
-          ChatThreadSummary(
-            threadKey: key,
-            title: mate.fullName,
-            subtitle:
-                '${mate.skillLevel}${mate.location.isNotEmpty ? " · ${mate.location}" : ""}',
-            emoji: firstSport?.icon ?? '🧑',
-            lastMessage:
-                msgs.isNotEmpty ? msgs.last.body : 'Message ${mate.firstName}',
-            lastMessageAt: msgs.isNotEmpty ? msgs.last.createdAt : null,
-            isDirect: true,
-          ),
-        );
-      }
-    }
-    return items;
-  }
-
   Future<void> initialize() async {
     _initializing = true;
     _safeNotify();
@@ -253,7 +176,7 @@ class AppState extends ChangeNotifier {
         await refreshAll();
       }
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = formatUserError(e);
     } finally {
       _initializing = false;
       _safeNotify();
@@ -275,31 +198,10 @@ class AppState extends ChangeNotifier {
         _teammates = [];
       }
       _photos = await _repo.fetchPhotoFeed(currentUserId: _currentUser?.id);
-      await _preloadDefaultThreads();
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = formatUserError(e);
     }
     _safeNotify();
-  }
-
-  Future<void> _preloadDefaultThreads() async {
-    final keys = <String>{'community:general'};
-    for (final sport in _sports) {
-      keys.add('sport:${sport.slug}');
-    }
-    if (_currentUser != null) {
-      for (final mate in _teammates) {
-        keys.add(buildDirectThreadKey(_currentUser!.id, mate.id));
-      }
-    }
-    for (final key in keys) {
-      final seq = (_messageLoadSeq[key] ?? 0) + 1;
-      _messageLoadSeq[key] = seq;
-      final fetched = await _repo.fetchMessages(key);
-      if (_messageLoadSeq[key] == seq) {
-        _messagesByThread[key] = fetched;
-      }
-    }
   }
 
   Future<void> toggleThemeMode() async {
@@ -313,7 +215,7 @@ class AppState extends ChangeNotifier {
   }
 
   void setNavIndex(int index) {
-    _selectedNavIndex = index;
+    _selectedNavIndex = index.clamp(0, 3);
     _safeNotify();
   }
 
@@ -384,7 +286,7 @@ class AppState extends ChangeNotifier {
       _noticeMessage = e.toString();
       return false;
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = formatUserError(e);
       return false;
     } finally {
       _busy = false;
@@ -431,7 +333,7 @@ class AppState extends ChangeNotifier {
       return true;
     } catch (e) {
       if (seq == _favUpdateSeq) {
-        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+        _errorMessage = formatUserError(e);
         _currentUser = user;
         _safeNotify();
       }
@@ -495,7 +397,7 @@ class AppState extends ChangeNotifier {
     try {
       _commentsByActivity[activityId] = await _repo.fetchComments(activityId);
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = formatUserError(e);
     } finally {
       _loadingCommentIds.remove(activityId);
       _safeNotify();
@@ -517,7 +419,7 @@ class AppState extends ChangeNotifier {
       _safeNotify();
       return true;
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = formatUserError(e);
       _safeNotify();
       return false;
     }
@@ -547,93 +449,6 @@ class AppState extends ChangeNotifier {
     });
   }
 
-  Future<void> loadMessages(String threadKey) async {
-    final seq = (_messageLoadSeq[threadKey] ?? 0) + 1;
-    _messageLoadSeq[threadKey] = seq;
-    _loadingMessageKeys.add(threadKey);
-    _safeNotify();
-    try {
-      final fetched = await _repo.fetchMessages(threadKey);
-      if (_messageLoadSeq[threadKey] == seq) {
-        _messagesByThread[threadKey] = fetched;
-      }
-    } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
-    } finally {
-      _loadingMessageKeys.remove(threadKey);
-      _safeNotify();
-    }
-  }
-
-  AppUser? _resolveMate(String threadKey) {
-    final me = _currentUser;
-    if (me != null) {
-      for (final mate in _teammates) {
-        if (buildDirectThreadKey(me.id, mate.id) == threadKey) {
-          return mate;
-        }
-      }
-    }
-    return null;
-  }
-
-  String _demoReplyText(AppUser? mate) {
-    final sportId = (mate != null && mate.favouriteSportIds.isNotEmpty)
-        ? mate.favouriteSportIds.first
-        : null;
-    final sport = sportById(sportId);
-    final icon = sport?.icon ?? '🏅';
-    final name = sport?.name.toLowerCase() ?? 'game';
-    return 'Sounds good! Ready for $name soon $icon';
-  }
-
-  Future<bool> sendMessage(String threadKey, String body) async {
-    final sender = _currentUser;
-    if (sender == null || body.trim().isEmpty) return false;
-    try {
-      final message = await _repo.sendMessage(
-        threadKey: threadKey,
-        sender: sender,
-        body: body,
-      );
-      _messageLoadSeq[threadKey] = (_messageLoadSeq[threadKey] ?? 0) + 1;
-      final list = List<CommunityMessage>.from(messagesFor(threadKey))
-        ..add(message);
-      _messagesByThread[threadKey] = list;
-      _safeNotify();
-
-      if (!isLive && threadKey.startsWith('dm:')) {
-        final expectedUserId = sender.id;
-        final mate = _resolveMate(threadKey);
-        if (mate != null) {
-          late final Timer timer;
-          timer = Timer(const Duration(milliseconds: 800), () async {
-            _demoReplyTimers.remove(timer);
-            if (_disposed || _currentUser?.id != expectedUserId) return;
-            final reply = await _repo.sendMessage(
-              threadKey: threadKey,
-              sender: mate,
-              body: _demoReplyText(mate),
-            );
-            if (_disposed || _currentUser?.id != expectedUserId) return;
-            _messageLoadSeq[threadKey] =
-                (_messageLoadSeq[threadKey] ?? 0) + 1;
-            final updated = List<CommunityMessage>.from(messagesFor(threadKey))
-              ..add(reply);
-            _messagesByThread[threadKey] = updated;
-            _safeNotify();
-          });
-          _demoReplyTimers.add(timer);
-        }
-      }
-      return true;
-    } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
-      _safeNotify();
-      return false;
-    }
-  }
-
   Future<void> resetDemoData() async {
     if (isLive) return;
     await _repo.resetDemoData();
@@ -652,7 +467,7 @@ class AppState extends ChangeNotifier {
       await action();
       return true;
     } catch (e) {
-      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = formatUserError(e);
       return false;
     } finally {
       _busy = false;

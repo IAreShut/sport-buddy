@@ -87,13 +87,5 @@ abstract class SportRepository {
     required String fileName,
   });
 
-  Future<List<CommunityMessage>> fetchMessages(String threadKey);
-
-  Future<CommunityMessage> sendMessage({
-    required String threadKey,
-    required AppUser sender,
-    required String body,
-  });
-
   Future<void> resetDemoData();
 }

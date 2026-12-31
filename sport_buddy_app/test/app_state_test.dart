@@ -45,23 +45,6 @@ void main() {
     expect(afterRejoin.joinedCount, initialCount + 1);
   });
 
-  test('resetDemoData cancels pending demo DM auto-reply timer', () async {
-    final repo = DemoRepository();
-    final state = AppState(repo);
-    await state.initialize();
-    await state.signIn(
-      email: DemoSeed.users().first.email,
-      password: 'demo-password',
-    );
-
-    final threadKey = 'dm:${state.currentUser!.id}_demo-user-nurul';
-    await state.sendMessage(threadKey, 'Hello Nurul!');
-    await state.resetDemoData();
-
-    await Future<void>.delayed(const Duration(milliseconds: 950));
-    expect(state.messagesFor(threadKey), isEmpty);
-  });
-
   test('uploadPhoto publishes an approved photo directly to the feed', () async {
     final state = AppState(DemoRepository());
     await state.initialize();
@@ -100,37 +83,14 @@ void main() {
     expect(state.activities, isEmpty);
     expect(state.teammates, isEmpty);
     expect(state.photos, isEmpty);
-    expect(state.messagesFor('community:general'), isEmpty);
   });
 
-  test('chatThreads includes all sport crews and teammates (H5)', () async {
+  test('setNavIndex clamps to valid 4-tab range (0..3)', () async {
     final state = AppState(DemoRepository());
     await state.initialize();
-    await state.signIn(
-      email: DemoSeed.users().first.email,
-      password: DemoRepository.defaultDemoPassword,
-    );
-
-    final threads = state.chatThreads;
-    final sportThreads = threads.where((t) => t.threadKey.startsWith('sport:'));
-    final dmThreads = threads.where((t) => t.isDirect);
-    expect(sportThreads.length, state.sports.length);
-    expect(dmThreads.length, state.teammates.length);
-  });
-
-  test('demo DM auto-reply uses real teammate id instead of bot id (M9)', () async {
-    final state = AppState(DemoRepository());
-    await state.initialize();
-    await state.signIn(
-      email: DemoSeed.users().first.email,
-      password: DemoRepository.defaultDemoPassword,
-    );
-    final mate = state.teammates.firstWhere((u) => u.id == 'demo-user-nurul');
-    final threadKey = 'dm:${state.currentUser!.id}_${mate.id}';
-    await state.sendMessage(threadKey, 'On my way!');
-    await Future<void>.delayed(const Duration(milliseconds: 950));
-    final reply = state.messagesFor(threadKey).last;
-    expect(reply.senderId, mate.id);
-    expect(reply.senderName, mate.fullName);
+    state.setNavIndex(9);
+    expect(state.selectedNavIndex, 3);
+    state.setNavIndex(-2);
+    expect(state.selectedNavIndex, 0);
   });
 }

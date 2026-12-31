@@ -11,6 +11,7 @@ import 'package:sport_buddy_app/providers/app_state.dart';
 import 'package:sport_buddy_app/screens/explore/explore_tab.dart';
 import 'package:sport_buddy_app/screens/home/activity_detail_sheet.dart';
 import 'package:sport_buddy_app/screens/map/map_tab.dart';
+import 'package:sport_buddy_app/screens/user_shell.dart';
 import 'package:sport_buddy_app/theme/sport_buddy_theme.dart';
 import 'package:sport_buddy_app/widgets/phone_frame_wrapper.dart';
 
@@ -20,12 +21,14 @@ class _FakeRepo implements SportRepository {
     required this.sports,
     required this.activities,
     required this.photos,
+    this.teammates = const [],
   });
 
   final AppUser user;
   final List<SportCategory> sports;
   final List<SportActivity> activities;
   final List<ActivityPhoto> photos;
+  final List<AppUser> teammates;
 
   @override
   bool get isLive => true;
@@ -58,13 +61,11 @@ class _FakeRepo implements SportRepository {
       photos;
 
   @override
-  Future<List<AppUser>> fetchTeammates({required String currentUserId}) async => [];
+  Future<List<AppUser>> fetchTeammates({required String currentUserId}) async =>
+      teammates;
 
   @override
   Future<List<ActivityComment>> fetchComments(int activityId) async => [];
-
-  @override
-  Future<List<CommunityMessage>> fetchMessages(String threadKey) async => [];
 
   @override
   Future<ActivityComment> addComment({
@@ -104,13 +105,6 @@ class _FakeRepo implements SportRepository {
 
   @override
   Future<void> resetDemoData() async {}
-
-  @override
-  Future<CommunityMessage> sendMessage({
-    required String threadKey,
-    required AppUser sender,
-    required String body,
-  }) => throw UnimplementedError();
 
   @override
   Future<AppUser> signIn({required String email, required String password}) async => user;
@@ -204,7 +198,7 @@ void main() {
           title: 'Host Game',
           sportId: 1,
           location: 'Shah Alam',
-          startsAt: DateTime(2026, 12, 30, 20),
+          startsAt: DateTime.now().add(const Duration(days: 2)),
           maxPlayers: 8,
           status: 'open',
           createdBy: 'u-host',
@@ -294,5 +288,69 @@ void main() {
     expect(find.text('1 venue'), findsOneWidget);
     expect(find.text('1 venues'), findsNothing);
     expect(find.text('OSM Preview'), findsOneWidget);
+  });
+
+  testWidgets('UserShell shows 4 tabs without Chats', (tester) async {
+    final user = const AppUser(id: 'u-1', fullName: 'Aiman Hakim');
+    final repo = _FakeRepo(
+      user: user,
+      sports: DemoSeed.sports,
+      activities: const [],
+      photos: const [],
+    );
+    final state = AppState(repo);
+    await state.initialize();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+          theme: SportBuddyTheme.light,
+          home: const UserShell(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
+    expect(find.text('Map'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Chats'), findsNothing);
+  });
+
+  testWidgets('ExploreTab teammate cards do not render Message button', (tester) async {
+    final user = const AppUser(id: 'u-1', fullName: 'Aiman Hakim');
+    final repo = _FakeRepo(
+      user: user,
+      sports: DemoSeed.sports,
+      activities: const [],
+      photos: const [],
+      teammates: const [
+        AppUser(
+          id: 'u-2',
+          fullName: 'Nurul Aina',
+          skillLevel: 'Intermediate',
+          location: 'Shah Alam',
+          favouriteSportIds: [4],
+        ),
+      ],
+    );
+    final state = AppState(repo);
+    await state.initialize();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+          theme: SportBuddyTheme.light,
+          home: const Scaffold(body: ExploreTab()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nurul Aina'), findsOneWidget);
+    expect(find.text('Message'), findsNothing);
   });
 }

@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../providers/app_state.dart';
 import '../theme/sport_buddy_theme.dart';
-import 'chats/chats_tab.dart';
 import 'explore/explore_tab.dart';
 import 'home/home_tab.dart';
 import 'map/map_tab.dart';
@@ -20,11 +19,6 @@ class UserShell extends StatelessWidget {
       activeIcon: Icons.groups_rounded,
     ),
     (label: 'Map', icon: Icons.map_outlined, activeIcon: Icons.map_rounded),
-    (
-      label: 'Chats',
-      icon: Icons.chat_bubble_outline_rounded,
-      activeIcon: Icons.chat_bubble_rounded,
-    ),
     (
       label: 'Profile',
       icon: Icons.person_outline_rounded,
@@ -51,7 +45,6 @@ class UserShell extends StatelessWidget {
             HomeTab(),
             ExploreTab(),
             MapTab(),
-            ChatsTab(),
             ProfileTab(),
           ],
         ),
