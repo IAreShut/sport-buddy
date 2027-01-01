@@ -387,7 +387,7 @@ class _MapTabState extends State<MapTab> {
                       ),
                     ),
                     icon: const Icon(Icons.format_list_bulleted_rounded, size: 18),
-                    label: Text('List (${regionVenues.length})'),
+                    label: Text('Search (${regionVenues.length})'),
                   ),
                 ),
               ],

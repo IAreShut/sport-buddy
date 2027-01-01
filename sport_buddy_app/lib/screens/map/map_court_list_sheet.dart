@@ -127,7 +127,7 @@ class _MapCourtListSheetState extends State<MapCourtListSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Listed Courts',
+                          'Search Courts',
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         Text(
