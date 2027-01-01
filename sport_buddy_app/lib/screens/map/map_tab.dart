@@ -53,7 +53,6 @@ class _MapTabState extends State<MapTab> {
   static const _regions = [
     ('All', LatLng(2.75, 101.85), 8.2),
     ('Klang Valley', LatLng(3.12, 101.66), 10.8),
-    ('Melaka', LatLng(2.30, 102.28), 11.4),
   ];
 
   @override
@@ -139,7 +138,7 @@ class _MapTabState extends State<MapTab> {
     }
     final lat = venue.latitude;
     if (lat == null) return false;
-    return region == 'Klang Valley' ? lat >= 2.7 : lat < 2.6;
+    return region != 'Klang Valley' || lat >= 2.7;
   }
 
   bool _matchesActivityRegion(
@@ -152,7 +151,7 @@ class _MapTabState extends State<MapTab> {
     if (preset != null) return _matchesVenueRegion(preset, region);
     final lat = activity.latitude;
     if (lat == null) return false;
-    return region == 'Klang Valley' ? lat >= 2.7 : lat < 2.6;
+    return region != 'Klang Valley' || lat >= 2.7;
   }
 
   List<VenuePreset> _regionVenues(AppState state, String region) {
