@@ -137,13 +137,29 @@ class VenuePreset {
     required this.name,
     required this.city,
     required this.region,
-    required this.latitude,
-    required this.longitude,
+    this.latitude,
+    this.longitude,
+    this.id,
+    this.sportId,
   });
 
+  final int? id;
+  final int? sportId;
   final String name;
   final String city;
   final String region;
-  final double latitude;
-  final double longitude;
+  final double? latitude;
+  final double? longitude;
+
+  factory VenuePreset.fromJson(Map<String, dynamic> json) {
+    return VenuePreset(
+      id: (json['id'] as num?)?.toInt(),
+      sportId: (json['sport_id'] as num?)?.toInt(),
+      name: (json['name'] ?? '').toString(),
+      city: (json['area'] ?? json['city'] ?? '').toString(),
+      region: (json['region'] ?? 'Klang Valley').toString(),
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
+    );
+  }
 }

@@ -23,6 +23,7 @@ class AppState extends ChangeNotifier {
   AppUser? _currentUser;
 
   List<SportCategory> _sports = [];
+  List<VenuePreset> _venues = [];
   List<SportActivity> _activities = [];
   List<AppUser> _teammates = [];
   List<ActivityPhoto> _photos = [];
@@ -86,7 +87,23 @@ class AppState extends ChangeNotifier {
   bool get isSignedIn => _currentUser != null;
 
   List<SportCategory> get sports => _sports;
+  List<VenuePreset> get venues => _venues;
   List<SportActivity> get activities => _activities;
+
+  List<VenuePreset> venuesForSport(int? sportId) {
+    if (sportId == null) return _venues;
+    final matching = _venues.where((v) => v.sportId == sportId).toList();
+    return matching.isNotEmpty ? matching : _venues;
+  }
+
+  VenuePreset? matchVenue(String location) {
+    final lower = location.trim().toLowerCase();
+    if (lower.isEmpty) return null;
+    for (final v in _venues) {
+      if (lower.contains(v.name.toLowerCase())) return v;
+    }
+    return null;
+  }
   List<AppUser> get teammates => _teammates;
   List<ActivityPhoto> get photos => _photos;
 
@@ -171,6 +188,7 @@ class AppState extends ChangeNotifier {
       if (savedTheme == 'light') _themeMode = ThemeMode.light;
 
       _sports = await _repo.fetchSports();
+      _venues = await _repo.fetchVenues();
       _currentUser = await _repo.restoreSession();
       if (_currentUser != null) {
         await refreshAll();
@@ -187,6 +205,7 @@ class AppState extends ChangeNotifier {
     _errorMessage = null;
     try {
       _sports = await _repo.fetchSports();
+      _venues = await _repo.fetchVenues();
       _activities = await _repo.fetchActivities(
         currentUserId: _currentUser?.id,
       );
@@ -455,6 +474,7 @@ class AppState extends ChangeNotifier {
     _clearSessionState();
     _noticeMessage = null;
     _sports = await _repo.fetchSports();
+    _venues = await _repo.fetchVenues();
     _safeNotify();
   }
 

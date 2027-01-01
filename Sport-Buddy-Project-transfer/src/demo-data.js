@@ -3,6 +3,7 @@ import { dateOffset } from "./utils.js";
 export const STORAGE_KEYS = {
   activities: "sport-buddy-admin-demo-activities-v2",
   sports: "sport-buddy-admin-demo-sports-v2",
+  venues: "sport-buddy-admin-demo-venues-v1",
   users: "sport-buddy-admin-demo-users-v2",
   photos: "sport-buddy-admin-demo-photos-v2",
 };
@@ -25,15 +26,87 @@ export const SPORT_ICON_CLASSES = {
   Running: "emoji-running",
 };
 
-// Matches Flutter app DemoSeed.venues so Admin presets pin identically on MapTab.
-export const VENUE_PRESETS = [
-  { name: "Kompleks Sukan Negara Shah Alam", city: "Shah Alam", latitude: 3.0827, longitude: 101.5504 },
-  { name: "Arena Futsal Subang Jaya", city: "Subang Jaya", latitude: 3.0650, longitude: 101.5900 },
-  { name: "Padel Hub Bangi", city: "Bangi", latitude: 2.9420, longitude: 101.7750 },
-  { name: "KLCC Park Running Track", city: "Kuala Lumpur", latitude: 3.1556, longitude: 101.7155 },
-  { name: "UTeM Sports Complex, Durian Tunggal", city: "Melaka", latitude: 2.3138, longitude: 102.3211 },
-  { name: "Stadium Hang Jebat", city: "Melaka", latitude: 2.2886, longitude: 102.2330 },
+// Matches supabase/venues_seed.sql (60 Klang Valley venues, 10 per sport).
+const DEMO_VENUE_ROWS = [
+  ["padel", "ASCARO Padel & Social Club", "Bandar Utama, Petaling Jaya", 3.1502, 101.6153],
+  ["padel", "City Padel KL", "KLCC, Kuala Lumpur", 3.1578, 101.7135],
+  ["padel", "Joy Division Padel", "Petaling Jaya", 3.0886, 101.6331],
+  ["padel", "PadelDepot", "Sentul, Kuala Lumpur", 3.1812, 101.6835],
+  ["padel", "Padelground", "Bukit Kiara, Kuala Lumpur", 3.1432, 101.6421],
+  ["padel", "Pop Padel", "Bamboo Hills, Kuala Lumpur", 3.1975, 101.6854],
+  ["padel", "Jom Padel", "Jalan Ampang, Kuala Lumpur", 3.1598, 101.7383],
+  ["padel", "The Rally Padel Club", "Quill City Mall, Kuala Lumpur", 3.1572, 101.7001],
+  ["padel", "Skycourts Padel & Pickle", "KLCC, Kuala Lumpur", 3.1581, 101.7162],
+  ["padel", "Reserve Pickle & Padel", "Kota Damansara, Selangor", 3.1551, 101.5897],
+  ["pickleball", "Pickle Social Club", "Bukit Kiara, Kuala Lumpur", 3.14085, 101.64397],
+  ["pickleball", "PickleDepot", "Sentul, Kuala Lumpur", 3.18302, 101.68780],
+  ["pickleball", "Stadium Pickleball KWC", "Pudu, Kuala Lumpur", 3.13610, 101.70843],
+  ["pickleball", "Hyprground", "Seksyen 19, Petaling Jaya", null, null],
+  ["pickleball", "Grand Rally Pickleball", "Seksyen 7, Shah Alam", 3.06570, 101.48887],
+  ["pickleball", "Pickle Point", "Sungai Penchala, Kuala Lumpur", null, null],
+  ["pickleball", "Pickle In The Sky", "Bukit Ceylon, Kuala Lumpur", 3.15048, 101.70724],
+  ["pickleball", "KL City Pickleball", "Kampung Pandan, Kuala Lumpur", 3.13860, 101.72462],
+  ["pickleball", "9Pickle", "Setia Alam, Selangor", null, null],
+  ["pickleball", "DINKiT Pickleball", "Kota Kemuning, Shah Alam", null, null],
+  ["futsal", "Republic of Futsal", "Seksyen 51A, Petaling Jaya", null, null],
+  ["futsal", "Futsalhub @ Sunsuria Avenue", "Kota Damansara, Selangor", 3.1551, 101.5897],
+  ["futsal", "The Sports Barn PJ", "Petaling Jaya", null, null],
+  ["futsal", "Centre Mart Futsal Centre", "Setapak, Kuala Lumpur", null, null],
+  ["futsal", "Galacticos de Futsal", "Ampang, Selangor", 3.10768, 101.75155],
+  ["futsal", "BBC Best Bola Challenger Futsal Center", "Setapak, Kuala Lumpur", null, null],
+  ["futsal", "Sports Seven Futsal Centre", "Wangsa Maju, Kuala Lumpur", 3.20465, 101.72747],
+  ["futsal", "Padang @ 1 Utama", "Bandar Utama, Petaling Jaya", 3.1502, 101.6153],
+  ["futsal", "LGM Futsal Court", "Jalan Ampang, Kuala Lumpur", null, null],
+  ["futsal", "Dwi Emas Sports Complex", "Seksyen 14, Shah Alam", 3.07294, 101.52479],
+  ["tennis", "Tun Razak National Tennis Centre", "Jalan Duta, Kuala Lumpur", 3.17427, 101.67654],
+  ["tennis", "Kompleks Sukan Titiwangsa", "Titiwangsa, Kuala Lumpur", 3.17566, 101.70578],
+  ["tennis", "Kompleks Sukan Bangsar", "Bangsar, Kuala Lumpur", 3.13368, 101.66792],
+  ["tennis", "Duta International Tennis Academy", "Jalan Duta, Kuala Lumpur", 3.17391, 101.67620],
+  ["tennis", "Kuala Lumpur Indoor Courts (KLIC)", "Chow Kit, Kuala Lumpur", null, null],
+  ["tennis", "Pusat Komuniti Bukit Bandaraya", "Bangsar, Kuala Lumpur", 3.13841, 101.65903],
+  ["tennis", "Pusat Komuniti Taman Tun Dr Ismail", "TTDI, Kuala Lumpur", 3.14820, 101.62226],
+  ["tennis", "Rekt-It Club", "Jalan Ipoh, Kuala Lumpur", null, null],
+  ["tennis", "Ace Tennis Academy", "Petaling Jaya, Selangor", null, null],
+  ["tennis", "Time To Tennis @ Citta Mall", "Ara Damansara, Selangor", null, null],
+  ["badminton", "W (Sentul) Badminton Centre", "Sentul, Kuala Lumpur", 3.20217, 101.68861],
+  ["badminton", "Setapak Badminton Centre", "Setapak, Kuala Lumpur", 3.19750, 101.72369],
+  ["badminton", "OUG Shuttle Bug Sports Centre", "Taman OUG, Kuala Lumpur", 3.07220, 101.67440],
+  ["badminton", "Pioneer Badminton Academy", "Shamelin, Kuala Lumpur", 3.12214, 101.74002],
+  ["badminton", "Pro One Badminton Centre", "Wangsa Maju, Kuala Lumpur", 3.20052, 101.72547],
+  ["badminton", "Lavana 3 Badminton Centre", "Kepong, Kuala Lumpur", 3.20872, 101.63982],
+  ["badminton", "Sports Arena Sentosa", "Taman Sri Sentosa, Kuala Lumpur", 3.08091, 101.66329],
+  ["badminton", "Medalist International Sports Centre", "Puchong, Selangor", 3.02478, 101.60192],
+  ["badminton", "Cheras Badminton Centre", "Seri Kembangan, Selangor", null, null],
+  ["badminton", "FBSA by Nuova Sport Arena", "Shah Alam, Selangor", null, null],
+  ["running", "KLCC Park", "KLCC, Kuala Lumpur", 3.1556, 101.7148],
+  ["running", "Taman Tasik Titiwangsa", "Titiwangsa, Kuala Lumpur", 3.1781, 101.7078],
+  ["running", "Perdana Botanical Gardens", "Tasik Perdana, Kuala Lumpur", 3.1438, 101.6844],
+  ["running", "Desa ParkCity Central Park", "Desa ParkCity, Kuala Lumpur", 3.1864, 101.6318],
+  ["running", "Bukit Jalil Recreational Park", "Bukit Jalil, Kuala Lumpur", 3.0529, 101.6758],
+  ["running", "Bukit Kiara Park", "TTDI, Kuala Lumpur", 3.1479, 101.6327],
+  ["running", "Kepong Metropolitan Park", "Kepong, Kuala Lumpur", 3.2239, 101.6448],
+  ["running", "Taman Tasik Permaisuri", "Cheras, Kuala Lumpur", 3.0960, 101.7197],
+  ["running", "Taman Jaya", "Petaling Jaya, Selangor", 3.1035, 101.6450],
+  ["running", "Taman Tasik Shah Alam", "Shah Alam, Selangor", 3.0758, 101.5161],
 ];
+
+export function createDemoVenues() {
+  return DEMO_VENUE_ROWS.map((row, idx) => {
+    const sportIdx = SPORT_DEFAULTS.findIndex((s) => s.slug === row[0]);
+    const sport = SPORT_DEFAULTS[sportIdx] || SPORT_DEFAULTS[0];
+    return {
+      id: String(idx + 1),
+      name: row[1],
+      area: row[2],
+      region: "Klang Valley",
+      sportId: String(sportIdx + 1),
+      sport: sport.name,
+      latitude: row[3],
+      longitude: row[4],
+      active: true,
+    };
+  });
+}
 
 export function getSportDefaults(slugOrName) {
   const key = String(slugOrName || "").trim().toLowerCase();

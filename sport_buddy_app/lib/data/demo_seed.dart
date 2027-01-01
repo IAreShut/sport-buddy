@@ -87,6 +87,75 @@ class DemoSeed {
     ),
   ];
 
+  static const List<VenuePreset> klangValleyVenues = [
+    // Padel (sportId: 2)
+    VenuePreset(sportId: 2, name: 'ASCARO Padel & Social Club', city: 'Bandar Utama, Petaling Jaya', region: 'Klang Valley', latitude: 3.1502, longitude: 101.6153),
+    VenuePreset(sportId: 2, name: 'City Padel KL', city: 'KLCC, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1578, longitude: 101.7135),
+    VenuePreset(sportId: 2, name: 'Joy Division Padel', city: 'Petaling Jaya', region: 'Klang Valley', latitude: 3.0886, longitude: 101.6331),
+    VenuePreset(sportId: 2, name: 'PadelDepot', city: 'Sentul, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1812, longitude: 101.6835),
+    VenuePreset(sportId: 2, name: 'Padelground', city: 'Bukit Kiara, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1432, longitude: 101.6421),
+    VenuePreset(sportId: 2, name: 'Pop Padel', city: 'Bamboo Hills, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1975, longitude: 101.6854),
+    VenuePreset(sportId: 2, name: 'Jom Padel', city: 'Jalan Ampang, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1598, longitude: 101.7383),
+    VenuePreset(sportId: 2, name: 'The Rally Padel Club', city: 'Quill City Mall, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1572, longitude: 101.7001),
+    VenuePreset(sportId: 2, name: 'Skycourts Padel & Pickle', city: 'KLCC, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1581, longitude: 101.7162),
+    VenuePreset(sportId: 2, name: 'Reserve Pickle & Padel', city: 'Kota Damansara, Selangor', region: 'Klang Valley', latitude: 3.1551, longitude: 101.5897),
+    // Pickleball (sportId: 1)
+    VenuePreset(sportId: 1, name: 'Pickle Social Club', city: 'Bukit Kiara, Kuala Lumpur', region: 'Klang Valley', latitude: 3.14085, longitude: 101.64397),
+    VenuePreset(sportId: 1, name: 'PickleDepot', city: 'Sentul, Kuala Lumpur', region: 'Klang Valley', latitude: 3.18302, longitude: 101.68780),
+    VenuePreset(sportId: 1, name: 'Stadium Pickleball KWC', city: 'Pudu, Kuala Lumpur', region: 'Klang Valley', latitude: 3.13610, longitude: 101.70843),
+    VenuePreset(sportId: 1, name: 'Hyprground', city: 'Seksyen 19, Petaling Jaya', region: 'Klang Valley'),
+    VenuePreset(sportId: 1, name: 'Grand Rally Pickleball', city: 'Seksyen 7, Shah Alam', region: 'Klang Valley', latitude: 3.06570, longitude: 101.48887),
+    VenuePreset(sportId: 1, name: 'Pickle Point', city: 'Sungai Penchala, Kuala Lumpur', region: 'Klang Valley'),
+    VenuePreset(sportId: 1, name: 'Pickle In The Sky', city: 'Bukit Ceylon, Kuala Lumpur', region: 'Klang Valley', latitude: 3.15048, longitude: 101.70724),
+    VenuePreset(sportId: 1, name: 'KL City Pickleball', city: 'Kampung Pandan, Kuala Lumpur', region: 'Klang Valley', latitude: 3.13860, longitude: 101.72462),
+    VenuePreset(sportId: 1, name: '9Pickle', city: 'Setia Alam, Selangor', region: 'Klang Valley'),
+    VenuePreset(sportId: 1, name: 'DINKiT Pickleball', city: 'Kota Kemuning, Shah Alam', region: 'Klang Valley'),
+    // Futsal (sportId: 5)
+    VenuePreset(sportId: 5, name: 'Republic of Futsal', city: 'Seksyen 51A, Petaling Jaya', region: 'Klang Valley'),
+    VenuePreset(sportId: 5, name: 'Futsalhub @ Sunsuria Avenue', city: 'Kota Damansara, Selangor', region: 'Klang Valley', latitude: 3.1551, longitude: 101.5897),
+    VenuePreset(sportId: 5, name: 'The Sports Barn PJ', city: 'Petaling Jaya', region: 'Klang Valley'),
+    VenuePreset(sportId: 5, name: 'Centre Mart Futsal Centre', city: 'Setapak, Kuala Lumpur', region: 'Klang Valley'),
+    VenuePreset(sportId: 5, name: 'Galacticos de Futsal', city: 'Ampang, Selangor', region: 'Klang Valley', latitude: 3.10768, longitude: 101.75155),
+    VenuePreset(sportId: 5, name: 'BBC Best Bola Challenger Futsal Center', city: 'Setapak, Kuala Lumpur', region: 'Klang Valley'),
+    VenuePreset(sportId: 5, name: 'Sports Seven Futsal Centre', city: 'Wangsa Maju, Kuala Lumpur', region: 'Klang Valley', latitude: 3.20465, longitude: 101.72747),
+    VenuePreset(sportId: 5, name: 'Padang @ 1 Utama', city: 'Bandar Utama, Petaling Jaya', region: 'Klang Valley', latitude: 3.1502, longitude: 101.6153),
+    VenuePreset(sportId: 5, name: 'LGM Futsal Court', city: 'Jalan Ampang, Kuala Lumpur', region: 'Klang Valley'),
+    VenuePreset(sportId: 5, name: 'Dwi Emas Sports Complex', city: 'Seksyen 14, Shah Alam', region: 'Klang Valley', latitude: 3.07294, longitude: 101.52479),
+    // Tennis (sportId: 3)
+    VenuePreset(sportId: 3, name: 'Tun Razak National Tennis Centre', city: 'Jalan Duta, Kuala Lumpur', region: 'Klang Valley', latitude: 3.17427, longitude: 101.67654),
+    VenuePreset(sportId: 3, name: 'Kompleks Sukan Titiwangsa', city: 'Titiwangsa, Kuala Lumpur', region: 'Klang Valley', latitude: 3.17566, longitude: 101.70578),
+    VenuePreset(sportId: 3, name: 'Kompleks Sukan Bangsar', city: 'Bangsar, Kuala Lumpur', region: 'Klang Valley', latitude: 3.13368, longitude: 101.66792),
+    VenuePreset(sportId: 3, name: 'Duta International Tennis Academy', city: 'Jalan Duta, Kuala Lumpur', region: 'Klang Valley', latitude: 3.17391, longitude: 101.67620),
+    VenuePreset(sportId: 3, name: 'Kuala Lumpur Indoor Courts (KLIC)', city: 'Chow Kit, Kuala Lumpur', region: 'Klang Valley'),
+    VenuePreset(sportId: 3, name: 'Pusat Komuniti Bukit Bandaraya', city: 'Bangsar, Kuala Lumpur', region: 'Klang Valley', latitude: 3.13841, longitude: 101.65903),
+    VenuePreset(sportId: 3, name: 'Pusat Komuniti Taman Tun Dr Ismail', city: 'TTDI, Kuala Lumpur', region: 'Klang Valley', latitude: 3.14820, longitude: 101.62226),
+    VenuePreset(sportId: 3, name: 'Rekt-It Club', city: 'Jalan Ipoh, Kuala Lumpur', region: 'Klang Valley'),
+    VenuePreset(sportId: 3, name: 'Ace Tennis Academy', city: 'Petaling Jaya, Selangor', region: 'Klang Valley'),
+    VenuePreset(sportId: 3, name: 'Time To Tennis @ Citta Mall', city: 'Ara Damansara, Selangor', region: 'Klang Valley'),
+    // Badminton (sportId: 4)
+    VenuePreset(sportId: 4, name: 'W (Sentul) Badminton Centre', city: 'Sentul, Kuala Lumpur', region: 'Klang Valley', latitude: 3.20217, longitude: 101.68861),
+    VenuePreset(sportId: 4, name: 'Setapak Badminton Centre', city: 'Setapak, Kuala Lumpur', region: 'Klang Valley', latitude: 3.19750, longitude: 101.72369),
+    VenuePreset(sportId: 4, name: 'OUG Shuttle Bug Sports Centre', city: 'Taman OUG, Kuala Lumpur', region: 'Klang Valley', latitude: 3.07220, longitude: 101.67440),
+    VenuePreset(sportId: 4, name: 'Pioneer Badminton Academy', city: 'Shamelin, Kuala Lumpur', region: 'Klang Valley', latitude: 3.12214, longitude: 101.74002),
+    VenuePreset(sportId: 4, name: 'Pro One Badminton Centre', city: 'Wangsa Maju, Kuala Lumpur', region: 'Klang Valley', latitude: 3.20052, longitude: 101.72547),
+    VenuePreset(sportId: 4, name: 'Lavana 3 Badminton Centre', city: 'Kepong, Kuala Lumpur', region: 'Klang Valley', latitude: 3.20872, longitude: 101.63982),
+    VenuePreset(sportId: 4, name: 'Sports Arena Sentosa', city: 'Taman Sri Sentosa, Kuala Lumpur', region: 'Klang Valley', latitude: 3.08091, longitude: 101.66329),
+    VenuePreset(sportId: 4, name: 'Medalist International Sports Centre', city: 'Puchong, Selangor', region: 'Klang Valley', latitude: 3.02478, longitude: 101.60192),
+    VenuePreset(sportId: 4, name: 'Cheras Badminton Centre', city: 'Seri Kembangan, Selangor', region: 'Klang Valley'),
+    VenuePreset(sportId: 4, name: 'FBSA by Nuova Sport Arena', city: 'Shah Alam, Selangor', region: 'Klang Valley'),
+    // Running (sportId: 6)
+    VenuePreset(sportId: 6, name: 'KLCC Park', city: 'KLCC, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1556, longitude: 101.7148),
+    VenuePreset(sportId: 6, name: 'Taman Tasik Titiwangsa', city: 'Titiwangsa, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1781, longitude: 101.7078),
+    VenuePreset(sportId: 6, name: 'Perdana Botanical Gardens', city: 'Tasik Perdana, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1438, longitude: 101.6844),
+    VenuePreset(sportId: 6, name: 'Desa ParkCity Central Park', city: 'Desa ParkCity, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1864, longitude: 101.6318),
+    VenuePreset(sportId: 6, name: 'Bukit Jalil Recreational Park', city: 'Bukit Jalil, Kuala Lumpur', region: 'Klang Valley', latitude: 3.0529, longitude: 101.6758),
+    VenuePreset(sportId: 6, name: 'Bukit Kiara Park', city: 'TTDI, Kuala Lumpur', region: 'Klang Valley', latitude: 3.1479, longitude: 101.6327),
+    VenuePreset(sportId: 6, name: 'Kepong Metropolitan Park', city: 'Kepong, Kuala Lumpur', region: 'Klang Valley', latitude: 3.2239, longitude: 101.6448),
+    VenuePreset(sportId: 6, name: 'Taman Tasik Permaisuri', city: 'Cheras, Kuala Lumpur', region: 'Klang Valley', latitude: 3.0960, longitude: 101.7197),
+    VenuePreset(sportId: 6, name: 'Taman Jaya', city: 'Petaling Jaya, Selangor', region: 'Klang Valley', latitude: 3.1035, longitude: 101.6450),
+    VenuePreset(sportId: 6, name: 'Taman Tasik Shah Alam', city: 'Shah Alam, Selangor', region: 'Klang Valley', latitude: 3.0758, longitude: 101.5161),
+  ];
+
   static VenuePreset? matchVenue(String location) {
     final lower = location.trim().toLowerCase();
     if (lower.isEmpty) return null;

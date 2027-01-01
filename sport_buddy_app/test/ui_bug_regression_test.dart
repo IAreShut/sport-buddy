@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,8 +11,11 @@ import 'package:sport_buddy_app/models/models.dart';
 import 'package:sport_buddy_app/providers/app_state.dart';
 import 'package:sport_buddy_app/screens/explore/explore_tab.dart';
 import 'package:sport_buddy_app/screens/home/activity_detail_sheet.dart';
+import 'package:sport_buddy_app/screens/home/host_activity_sheet.dart';
+import 'package:sport_buddy_app/screens/map/map_court_list_sheet.dart';
 import 'package:sport_buddy_app/screens/map/map_tab.dart';
 import 'package:sport_buddy_app/screens/user_shell.dart';
+import 'package:sport_buddy_app/services/location_service.dart';
 import 'package:sport_buddy_app/theme/sport_buddy_theme.dart';
 import 'package:sport_buddy_app/widgets/phone_frame_wrapper.dart';
 
@@ -21,11 +25,13 @@ class _FakeRepo implements SportRepository {
     required this.sports,
     required this.activities,
     required this.photos,
+    this.venues = DemoSeed.venues,
     this.teammates = const [],
   });
 
   final AppUser user;
   final List<SportCategory> sports;
+  final List<VenuePreset> venues;
   final List<SportActivity> activities;
   final List<ActivityPhoto> photos;
   final List<AppUser> teammates;
@@ -51,6 +57,9 @@ class _FakeRepo implements SportRepository {
 
   @override
   Future<List<SportCategory>> fetchSports() async => sports;
+
+  @override
+  Future<List<VenuePreset>> fetchVenues() async => venues;
 
   @override
   Future<List<SportActivity>> fetchActivities({required String? currentUserId}) async =>
@@ -249,11 +258,22 @@ void main() {
     expect(find.text('Ok'), findsOneWidget);
   });
 
-  testWidgets('MapTab displays singular venue label and OSM Preview badge', (tester) async {
+  testWidgets('MapTab defaults to Courts and switches cleanly to Games', (tester) async {
     final user = const AppUser(id: 'u-1', fullName: 'Aiman Hakim');
     final repo = _FakeRepo(
       user: user,
       sports: DemoSeed.sports,
+      venues: const [
+        VenuePreset(
+          id: 1,
+          sportId: 4,
+          name: 'Stadium Hang Jebat',
+          city: 'Melaka',
+          region: 'Melaka',
+          latitude: 2.2886,
+          longitude: 102.2330,
+        ),
+      ],
       activities: [
         SportActivity(
           id: 1,
@@ -279,15 +299,133 @@ void main() {
         value: state,
         child: MaterialApp(
           theme: SportBuddyTheme.light,
-          home: const Scaffold(body: MapTab()),
+          home: Scaffold(
+            body: MapTab(
+              autoLocate: false,
+              locationFetcher: ({bool requestPermission = true}) async =>
+                  const LocationResult(position: LatLng(2.2900, 102.2330)),
+            ),
+          ),
         ),
       ),
     );
     await tester.pump();
 
+    expect(find.text('1 court'), findsOneWidget);
+    expect(find.text('Stadium Hang Jebat'), findsOneWidget);
+    expect(find.text('Host Here'), findsOneWidget);
+    expect(find.text('OSM Preview'), findsOneWidget);
+
+    await tester.tap(find.text('Games'));
+    await tester.pump();
+
     expect(find.text('1 venue'), findsOneWidget);
     expect(find.text('1 venues'), findsNothing);
-    expect(find.text('OSM Preview'), findsOneWidget);
+    expect(find.text('KLCC Run'), findsOneWidget);
+  });
+
+  testWidgets('MapCourtListSheet sorts nearest court first when location is set', (tester) async {
+    tester.view.physicalSize = const Size(430, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final user = const AppUser(id: 'u-1', fullName: 'Aiman Hakim');
+    const farCourt = VenuePreset(
+      id: 1,
+      sportId: 4,
+      name: 'Far Court',
+      city: 'KL',
+      region: 'Klang Valley',
+      latitude: 3.2000,
+      longitude: 101.7000,
+    );
+    const nearCourt = VenuePreset(
+      id: 2,
+      sportId: 4,
+      name: 'Near Court',
+      city: 'Melaka',
+      region: 'Melaka',
+      latitude: 2.2900,
+      longitude: 102.2330,
+    );
+    const unpinnedCourt = VenuePreset(
+      id: 3,
+      sportId: 4,
+      name: 'Unpinned Court',
+      city: 'PJ',
+      region: 'Klang Valley',
+    );
+    final repo = _FakeRepo(
+      user: user,
+      sports: DemoSeed.sports,
+      venues: const [farCourt, nearCourt, unpinnedCourt],
+      activities: const [],
+      photos: const [],
+    );
+    final state = AppState(repo);
+    await state.initialize();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+          theme: SportBuddyTheme.light,
+          home: Scaffold(
+            body: MapCourtListSheet(
+              regionLabel: 'All Malaysia',
+              venues: const [farCourt, unpinnedCourt, nearCourt],
+              initialUserLocation: const LatLng(2.2905, 102.2330),
+              onRequestLocation: () async => null,
+              onSelectOnMap: (_) {},
+              onHostHere: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final nearY = tester.getTopLeft(find.text('Near Court')).dy;
+    final farY = tester.getTopLeft(find.text('Far Court')).dy;
+    final unpinnedY = tester.getTopLeft(find.text('Unpinned Court')).dy;
+    expect(nearY, lessThan(farY));
+    expect(farY, lessThan(unpinnedY));
+    expect(find.text('Unpinned'), findsOneWidget);
+  });
+
+  testWidgets('HostActivitySheet pre-fills venue name when initialVenue is passed', (tester) async {
+    final user = const AppUser(id: 'u-1', fullName: 'Aiman Hakim');
+    const court = VenuePreset(
+      id: 5,
+      sportId: 4,
+      name: 'Pro One Badminton Centre',
+      city: 'Wangsa Maju',
+      region: 'Klang Valley',
+      latitude: 3.20052,
+      longitude: 101.72547,
+    );
+    final repo = _FakeRepo(
+      user: user,
+      sports: DemoSeed.sports,
+      venues: const [court],
+      activities: const [],
+      photos: const [],
+    );
+    final state = AppState(repo);
+    await state.initialize();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+          theme: SportBuddyTheme.light,
+          home: const Scaffold(body: HostActivitySheet(initialVenue: court)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pro One Badminton Centre'), findsWidgets);
   });
 
   testWidgets('UserShell shows 4 tabs without Chats', (tester) async {

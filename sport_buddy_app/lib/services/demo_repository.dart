@@ -248,6 +248,12 @@ class DemoRepository implements SportRepository {
   }
 
   @override
+  Future<List<VenuePreset>> fetchVenues() async {
+    await _ensureLoaded();
+    return List.of(DemoSeed.klangValleyVenues);
+  }
+
+  @override
   Future<List<SportActivity>> fetchActivities({
     required String? currentUserId,
   }) async {

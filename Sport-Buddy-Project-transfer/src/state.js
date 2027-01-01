@@ -13,13 +13,18 @@ export const state = {
   activityStatus: "All",
   userQuery: "",
   userStatusFilter: "All",
+  venueQuery: "",
+  venueSport: "All",
+  venueFilter: "All",
   activities: [],
   categories: [],
+  venues: [],
   users: [],
   photos: [],
   totalSignups: 0,
   errors: {
     categories: "",
+    venues: "",
     activities: "",
     signups: "",
     users: "",
@@ -27,6 +32,7 @@ export const state = {
   },
   loaded: {
     categories: false,
+    venues: false,
     activities: false,
     users: false,
     photos: false,
@@ -35,6 +41,7 @@ export const state = {
 
 export function resetErrors() {
   state.errors.categories = "";
+  state.errors.venues = "";
   state.errors.activities = "";
   state.errors.signups = "";
   state.errors.users = "";

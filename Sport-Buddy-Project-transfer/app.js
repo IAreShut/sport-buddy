@@ -1,6 +1,5 @@
 import { isSupabaseConfigured, supabase } from "./supabase-client.js";
 import { state } from "./src/state.js";
-import { VENUE_PRESETS } from "./src/demo-data.js";
 import {
   deleteActivityRecord,
   deletePhotoRecord,
@@ -9,17 +8,21 @@ import {
   loadPhotos,
   loadSports,
   loadUsers,
+  loadVenues,
   resetDemoData,
   saveActivityRecord,
   saveSportRecord,
+  saveVenueRecord,
   setActivityApprovalStatus,
   toggleSportActive,
   toggleUserSuspension,
+  toggleVenueActive,
 } from "./src/api.js";
 import { dateOffset, escapeHTML, getInitials, toastMessage } from "./src/utils.js";
 import { updateDashboard } from "./src/views/dashboard.js";
 import { renderActivitiesPage, updateActivityPage } from "./src/views/activities.js";
 import { renderSportsPage } from "./src/views/sports.js";
+import { renderVenuesPage, updateVenuesPage } from "./src/views/venues.js";
 import { renderUsersPage, updateUsersPage } from "./src/views/users.js";
 import { renderPhotosPage } from "./src/views/photos.js";
 import { exportActivitiesCSV, generateActivityReport, renderReportsPage } from "./src/views/reports.js";
@@ -154,6 +157,7 @@ function updateBreadcrumb() {
     dashboard: "Overview",
     activities: "Activities",
     sports: "Sports categories",
+    venues: "Venues",
     users: "Users",
     photos: "Photo feed",
     reports: "Reports",
@@ -185,6 +189,7 @@ function renderView() {
   const pages = {
     activities: renderActivitiesPage,
     sports: renderSportsPage,
+    venues: renderVenuesPage,
     users: renderUsersPage,
     photos: renderPhotosPage,
     reports: renderReportsPage,
@@ -196,6 +201,12 @@ function renderView() {
     document.querySelector("#sport-filter").value = state.activitySport;
     document.querySelector("#status-filter").value = state.activityStatus;
     updateActivityPage();
+  }
+  if (state.view === "venues") {
+    document.querySelector("#venue-search").value = state.venueQuery;
+    document.querySelector("#venue-sport-filter").value = state.venueSport;
+    document.querySelector("#venue-status-filter").value = state.venueFilter;
+    updateVenuesPage();
   }
   if (state.view === "users") {
     document.querySelector("#user-search").value = state.userQuery;
@@ -212,7 +223,11 @@ async function navigate(next) {
       await loadSports();
       await loadActivities();
     }
-    if (next === "activities") await loadActivities();
+    if (next === "venues") await loadVenues();
+    if (next === "activities") {
+      await loadVenues();
+      await loadActivities();
+    }
     if (next === "users") await loadUsers();
     if (next === "photos") await loadPhotos();
     if (next === "reports") await loadAllData();
@@ -265,6 +280,28 @@ async function showAuthorizedAdmin(session) {
   window.scrollTo(0, 0);
 }
 
+function populateVenuePresets(sportName, currentLocation) {
+  const presetSelect = activityForm.elements.venuePreset;
+  if (!presetSelect) return;
+  const activeVenues = state.venues.filter((v) => v.active);
+  const matching = sportName ? activeVenues.filter((v) => v.sport === sportName) : activeVenues;
+  const others = sportName ? activeVenues.filter((v) => v.sport !== sportName) : [];
+  const optionHTML = (v) =>
+    '<option value="' + escapeHTML(v.id) + '">' + escapeHTML(v.name + (v.area ? " — " + v.area : "")) + "</option>";
+
+  let html = '<option value="">Custom venue</option>';
+  if (matching.length) {
+    html += '<optgroup label="' + escapeHTML(sportName ? sportName + " venues" : "All venues") + '">' + matching.map(optionHTML).join("") + "</optgroup>";
+  }
+  if (others.length) {
+    html += '<optgroup label="Other sports">' + others.map(optionHTML).join("") + "</optgroup>";
+  }
+  presetSelect.innerHTML = html;
+  const matched = activeVenues.find((v) => v.name === currentLocation && (!sportName || v.sport === sportName))
+    || activeVenues.find((v) => v.name === currentLocation);
+  presetSelect.value = matched ? matched.id : "";
+}
+
 function openActivity(item) {
   state.editId = item ? item.id : null;
   document.querySelector("#modal-title").textContent = item ? "Edit activity" : "Create an activity";
@@ -280,17 +317,7 @@ function openActivity(item) {
       .map((sport) => "<option>" + escapeHTML(sport.name) + "</option>")
       .join("");
   activityForm.elements.sport.value = item ? item.sport : "";
-  const presetSelect = activityForm.elements.venuePreset;
-  if (presetSelect) {
-    presetSelect.innerHTML =
-      '<option value="">Custom venue</option>' +
-      VENUE_PRESETS.map(
-        (v) =>
-          '<option value="' + escapeHTML(v.name) + '">' + escapeHTML(v.name + " (" + v.city + ")") + "</option>",
-      ).join("");
-    presetSelect.value =
-      item && VENUE_PRESETS.some((v) => v.name === item.location) ? item.location : "";
-  }
+  populateVenuePresets(activityForm.elements.sport.value, item ? item.location : "");
   activityForm.elements.location.value = item ? item.location : "";
   activityForm.elements.latitude.value = item && item.latitude != null ? item.latitude : "";
   activityForm.elements.longitude.value = item && item.longitude != null ? item.longitude : "";
@@ -353,7 +380,50 @@ function openSportEditor(sport) {
   );
 }
 
+function openVenueEditor(venue) {
+  const target = venue || { id: "", name: "", area: "", region: "Klang Valley", sport: state.categories[0]?.name || "", latitude: "", longitude: "" };
+  const sportOpts = state.categories
+    .map((s) => '<option value="' + escapeHTML(s.name) + '"' + (target.sport === s.name ? " selected" : "") + ">" + escapeHTML(s.name) + "</option>")
+    .join("");
+  const regionOpts = ["Klang Valley", "Melaka", "Other"]
+    .map((r) => "<option" + (target.region === r ? " selected" : "") + ">" + r + "</option>")
+    .join("");
+
+  openEditor(
+    target.id ? "Edit venue" : "Add venue",
+    '<form id="venue-form" data-id="' + escapeHTML(target.id) + '">' +
+      '<label class="field-label">Venue name<input name="name" required maxlength="80" value="' + escapeHTML(target.name) + '" placeholder="e.g. City Padel KL"></label>' +
+      '<div class="form-row"><label class="field-label">Sport<select name="sport" required>' + sportOpts + "</select></label>" +
+      '<label class="field-label">Region<select name="region">' + regionOpts + "</select></label></div>" +
+      '<label class="field-label">Area / neighbourhood<input name="area" maxlength="80" value="' + escapeHTML(target.area) + '" placeholder="e.g. KLCC, Kuala Lumpur"></label>' +
+      '<div class="form-row"><label class="field-label">Latitude (optional)<input name="latitude" type="number" step="any" min="-90" max="90" value="' + escapeHTML(target.latitude ?? "") + '" placeholder="e.g. 3.1578"></label>' +
+      '<label class="field-label">Longitude (optional)<input name="longitude" type="number" step="any" min="-180" max="180" value="' + escapeHTML(target.longitude ?? "") + '" placeholder="e.g. 101.7135"></label></div>' +
+      '<p class="form-note">Leave coordinates blank if not verified yet. Paste exact Google Maps coords so pins appear on the mobile Map tab.</p>' +
+      '<div class="modal-actions"><button class="secondary-button" type="button" data-action="close-editor">Cancel</button>' +
+      '<button class="primary-button" type="submit">Save venue</button></div></form>',
+  );
+}
+
 async function handleAction(name, id) {
+  if (name === "create-venue") {
+    openVenueEditor(null);
+    return;
+  }
+  if (name === "edit-venue") {
+    const item = state.venues.find((v) => v.id === id);
+    if (item) openVenueEditor(item);
+    return;
+  }
+  if (name === "toggle-venue") {
+    const { error, item } = await toggleVenueActive(id);
+    if (error) {
+      toastMessage("Could not update venue: " + error);
+      return;
+    }
+    renderView();
+    toastMessage(item.name + (item.active ? " restored." : " archived."));
+    return;
+  }
   if (name === "create-activity") {
     openActivity(null);
     return;
@@ -625,12 +695,16 @@ activityForm.addEventListener("submit", async (event) => {
   toastMessage(editing ? "Activity updated." : "Activity created.");
 });
 
+activityForm.elements.sport?.addEventListener("change", (event) => {
+  populateVenuePresets(event.target.value, activityForm.elements.location.value);
+});
+
 activityForm.elements.venuePreset?.addEventListener("change", (event) => {
-  const preset = VENUE_PRESETS.find((v) => v.name === event.target.value);
+  const preset = state.venues.find((v) => v.id === event.target.value);
   if (!preset) return;
   activityForm.elements.location.value = preset.name;
-  activityForm.elements.latitude.value = preset.latitude;
-  activityForm.elements.longitude.value = preset.longitude;
+  activityForm.elements.latitude.value = preset.latitude != null ? preset.latitude : "";
+  activityForm.elements.longitude.value = preset.longitude != null ? preset.longitude : "";
 });
 
 dynamic.addEventListener("click", (event) => {
@@ -645,6 +719,10 @@ dynamic.addEventListener("input", (event) => {
     state.activityQuery = event.target.value;
     updateActivityPage();
   }
+  if (event.target.id === "venue-search") {
+    state.venueQuery = event.target.value;
+    updateVenuesPage();
+  }
   if (event.target.id === "user-search") {
     state.userQuery = event.target.value;
     updateUsersPage();
@@ -657,6 +735,11 @@ dynamic.addEventListener("change", (event) => {
     state.activityStatus = document.querySelector("#status-filter").value;
     updateActivityPage();
   }
+  if (event.target.id === "venue-sport-filter" || event.target.id === "venue-status-filter") {
+    state.venueSport = document.querySelector("#venue-sport-filter").value;
+    state.venueFilter = document.querySelector("#venue-status-filter").value;
+    updateVenuesPage();
+  }
   if (event.target.id === "user-status-filter") {
     state.userStatusFilter = event.target.value;
     updateUsersPage();
@@ -664,6 +747,28 @@ dynamic.addEventListener("change", (event) => {
 });
 
 editorBody.addEventListener("submit", async (event) => {
+  if (event.target.id === "venue-form") {
+    event.preventDefault();
+    const d = new FormData(event.target);
+    const id = event.target.dataset.id || null;
+    const input = {
+      name: String(d.get("name") || "").trim(),
+      sport: String(d.get("sport") || ""),
+      region: String(d.get("region") || "Klang Valley"),
+      area: String(d.get("area") || "").trim(),
+      latitude: String(d.get("latitude") || "").trim(),
+      longitude: String(d.get("longitude") || "").trim(),
+    };
+    const { error } = await saveVenueRecord(id, input);
+    if (error) {
+      toastMessage("Could not save venue: " + error);
+      return;
+    }
+    closeEditor();
+    renderView();
+    toastMessage(id ? "Venue updated." : "Venue added.");
+    return;
+  }
   if (event.target.id !== "sport-form") return;
   event.preventDefault();
   const d = new FormData(event.target);

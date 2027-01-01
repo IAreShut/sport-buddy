@@ -3,13 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/demo_seed.dart';
+import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../../theme/sport_buddy_theme.dart';
 import '../../widgets/neo_button.dart';
 import '../../widgets/sport_chip.dart';
 
 class HostActivitySheet extends StatefulWidget {
-  const HostActivitySheet({super.key});
+  const HostActivitySheet({super.key, this.initialVenue});
+
+  final VenuePreset? initialVenue;
 
   @override
   State<HostActivitySheet> createState() => _HostActivitySheetState();
@@ -18,12 +21,12 @@ class HostActivitySheet extends StatefulWidget {
 class _HostActivitySheetState extends State<HostActivitySheet> {
   final _formKey = GlobalKey<FormState>();
   final _titleCtrl = TextEditingController();
-  final _locationCtrl = TextEditingController(
-    text: DemoSeed.venues.first.name,
-  );
+  final _locationCtrl = TextEditingController();
+  bool _showAllVenues = false;
   final _descCtrl = TextEditingController();
 
   int? _sportId;
+  bool _initializedFromVenue = false;
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
   TimeOfDay _selectedTime = const TimeOfDay(hour: 20, minute: 0);
   int _maxPlayers = 8;
@@ -33,8 +36,27 @@ class _HostActivitySheetState extends State<HostActivitySheet> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final sports = context.read<AppState>().sports;
-    _sportId ??= sports.isNotEmpty ? sports.first.id : null;
+    final state = context.read<AppState>();
+    if (!_initializedFromVenue && widget.initialVenue != null) {
+      _initializedFromVenue = true;
+      final venue = widget.initialVenue!;
+      final matchingSport = venue.sportId != null &&
+          state.sports.any((s) => s.id == venue.sportId);
+      _sportId = matchingSport
+          ? venue.sportId
+          : (state.sports.isNotEmpty ? state.sports.first.id : null);
+      _locationCtrl.text = venue.name;
+      final sportVenues = state.venuesForSport(_sportId);
+      _showAllVenues = !sportVenues.any((v) => v.name == venue.name);
+      return;
+    }
+    _sportId ??= state.sports.isNotEmpty ? state.sports.first.id : null;
+    if (_locationCtrl.text.isEmpty) {
+      final initialVenues = state.venuesForSport(_sportId);
+      if (initialVenues.isNotEmpty) {
+        _locationCtrl.text = initialVenues.first.name;
+      }
+    }
   }
 
   @override
@@ -93,8 +115,18 @@ class _HostActivitySheetState extends State<HostActivitySheet> {
       _submitting = true;
       _error = null;
     });
-    final preset = DemoSeed.matchVenue(_locationCtrl.text);
     final state = context.read<AppState>();
+    final trimmedLocation = _locationCtrl.text.trim();
+    final initialVenue = widget.initialVenue;
+    final matchedInitial = initialVenue != null &&
+            initialVenue.name.trim().toLowerCase() ==
+                trimmedLocation.toLowerCase()
+        ? initialVenue
+        : null;
+    final preset =
+        matchedInitial ??
+        state.matchVenue(_locationCtrl.text) ??
+        DemoSeed.matchVenue(_locationCtrl.text);
     final ok = await state.createActivity(
       title: _titleCtrl.text,
       sportId: _sportId!,
@@ -214,7 +246,17 @@ class _HostActivitySheetState extends State<HostActivitySheet> {
                               sportSlug: s.slug,
                               label: s.name,
                               selected: _sportId == s.id,
-                              onTap: () => setState(() => _sportId = s.id),
+                              onTap: () => setState(() {
+                                _sportId = s.id;
+                                _showAllVenues = false;
+                                final sportVenues = state.venuesForSport(s.id);
+                                final stillValid = sportVenues.any(
+                                  (v) => v.name == _locationCtrl.text,
+                                );
+                                if (!stillValid && sportVenues.isNotEmpty) {
+                                  _locationCtrl.text = sportVenues.first.name;
+                                }
+                              }),
                             ),
                           )
                           .toList(),
@@ -282,45 +324,83 @@ class _HostActivitySheetState extends State<HostActivitySheet> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    _label(context, 'Venue Preset'),
-                    Semantics(
-                      label: 'Venue Preset',
-                      child: DropdownButtonFormField<String>(
-                        initialValue: DemoSeed.venues
-                                .any((v) => v.name == _locationCtrl.text)
-                            ? _locationCtrl.text
-                            : null,
-                        isExpanded: true,
-                        dropdownColor: SportBuddyColors.cardOf(context),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: SportBuddyColors.inkOf(context),
-                        ),
-                        decoration: const InputDecoration(
-                          hintText: 'Choose a venue preset',
-                        ),
-                        items: DemoSeed.venues
-                            .map(
-                              (v) => DropdownMenuItem(
-                                value: v.name,
-                                child: Text(
-                                  '${v.name} (${v.city})',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(
-                                        color: SportBuddyColors.inkOf(context),
-                                      ),
-                                ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _label(context, 'Venue Preset'),
+                        if (state.venues.length >
+                            state.venuesForSport(_sportId).length)
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
                               ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _locationCtrl.text = value);
-                          }
-                        },
-                      ),
+                              minimumSize: const Size(0, 32),
+                            ),
+                            onPressed: () => setState(
+                              () => _showAllVenues = !_showAllVenues,
+                            ),
+                            child: Text(
+                              _showAllVenues ? 'Sport only' : 'Show all',
+                            ),
+                          ),
+                      ],
+                    ),
+                    Builder(
+                      builder: (context) {
+                        final availableVenues = _showAllVenues
+                            ? state.venues
+                            : state.venuesForSport(_sportId);
+                        final selectedValue = availableVenues.any(
+                          (v) => v.name == _locationCtrl.text,
+                        )
+                            ? _locationCtrl.text
+                            : null;
+                        return Semantics(
+                          label: 'Venue Preset',
+                          child: DropdownButtonFormField<String>(
+                            key: ValueKey('$_sportId-$_showAllVenues'),
+                            initialValue: selectedValue,
+                            isExpanded: true,
+                            dropdownColor: SportBuddyColors.cardOf(context),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                  color: SportBuddyColors.inkOf(context),
+                                ),
+                            decoration: const InputDecoration(
+                              hintText: 'Choose a venue preset',
+                            ),
+                            items: availableVenues
+                                .map(
+                                  (v) => DropdownMenuItem(
+                                    value: v.name,
+                                    child: Text(
+                                      v.city.isNotEmpty
+                                          ? '${v.name} (${v.city})'
+                                          : v.name,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: SportBuddyColors.inkOf(
+                                              context,
+                                            ),
+                                          ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _locationCtrl.text = value);
+                              }
+                            },
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 10),
                     Semantics(

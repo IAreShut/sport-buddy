@@ -34,6 +34,8 @@ abstract class SportRepository {
 
   Future<List<SportCategory>> fetchSports();
 
+  Future<List<VenuePreset>> fetchVenues();
+
   Future<List<SportActivity>> fetchActivities({required String? currentUserId});
 
   Future<SportActivity> createActivity({

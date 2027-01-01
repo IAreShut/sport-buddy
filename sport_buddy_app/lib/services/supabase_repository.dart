@@ -167,6 +167,26 @@ class SupabaseRepository implements SportRepository {
   }
 
   @override
+  Future<List<VenuePreset>> fetchVenues() async {
+    try {
+      final rows = await _client
+          .from('venues')
+          .select('id, name, area, region, sport_id, latitude, longitude, is_active')
+          .eq('is_active', true)
+          .order('name');
+      return (rows as List<dynamic>)
+          .map((r) => VenuePreset.fromJson(Map<String, dynamic>.from(r as Map)))
+          .toList();
+    } catch (e) {
+      if (e is PostgrestException &&
+          (e.code == '42P01' || e.code == 'PGRST205')) {
+        return List.of(DemoSeed.klangValleyVenues);
+      }
+      rethrow;
+    }
+  }
+
+  @override
   Future<List<SportActivity>> fetchActivities({
     required String? currentUserId,
   }) async {

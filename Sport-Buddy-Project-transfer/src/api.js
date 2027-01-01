@@ -6,6 +6,7 @@ import {
   createDemoCategories,
   createDemoPhotos,
   createDemoUsers,
+  createDemoVenues,
   getSportDefaults,
 } from "./demo-data.js";
 import { capitalize, localStartFields, readStorage, saveStorage, slugify } from "./utils.js";
@@ -23,6 +24,7 @@ const STATUS_NAMES = {
 
 function persistDemo() {
   saveStorage(STORAGE_KEYS.sports, state.categories);
+  saveStorage(STORAGE_KEYS.venues, state.venues);
   saveStorage(STORAGE_KEYS.activities, state.activities);
   saveStorage(STORAGE_KEYS.users, state.users);
   saveStorage(STORAGE_KEYS.photos, state.photos);
@@ -30,17 +32,19 @@ function persistDemo() {
 
 export function loadDemoData() {
   state.categories = readStorage(STORAGE_KEYS.sports, createDemoCategories());
+  state.venues = readStorage(STORAGE_KEYS.venues, createDemoVenues());
   state.activities = readStorage(STORAGE_KEYS.activities, createDemoActivities());
   state.users = readStorage(STORAGE_KEYS.users, createDemoUsers());
   state.photos = readStorage(STORAGE_KEYS.photos, createDemoPhotos());
   state.totalSignups = state.activities.reduce((sum, a) => sum + Number(a.players || 0), 0);
-  state.loaded = { categories: true, activities: true, users: true, photos: true };
-  state.errors = { categories: "", activities: "", signups: "", users: "", photos: "" };
+  state.loaded = { categories: true, venues: true, activities: true, users: true, photos: true };
+  state.errors = { categories: "", venues: "", activities: "", signups: "", users: "", photos: "" };
   persistDemo();
 }
 
 export function resetDemoData() {
   state.categories = createDemoCategories();
+  state.venues = createDemoVenues();
   state.activities = createDemoActivities();
   state.users = createDemoUsers();
   state.photos = createDemoPhotos();
@@ -262,7 +266,7 @@ export async function loadAllData() {
     return;
   }
   await loadSports();
-  await Promise.all([loadActivities(), loadUsers()]);
+  await Promise.all([loadVenues(), loadActivities(), loadUsers()]);
   await loadPhotos();
 }
 
@@ -426,6 +430,105 @@ export async function toggleUserSuspension(id) {
   if (error) return { error: error.message };
   item.isSuspended = nextSuspended;
   item.status = nextSuspended ? "Suspended" : "Active";
+  return { error: null, item };
+}
+
+export async function loadVenues() {
+  if (state.mode === "demo") {
+    state.venues = readStorage(STORAGE_KEYS.venues, createDemoVenues());
+    state.loaded.venues = true;
+    state.errors.venues = "";
+    return;
+  }
+  const { data, error } = await supabase
+    .from("venues")
+    .select("id, name, area, region, sport_id, latitude, longitude, is_active")
+    .order("name", { ascending: true });
+  if (error) {
+    state.errors.venues = error.message;
+    state.venues = [];
+    state.loaded.venues = false;
+    return;
+  }
+  state.venues = (data || []).map((row) => {
+    const sport = state.categories.find((s) => String(s.id) === String(row.sport_id));
+    return {
+      id: String(row.id),
+      name: row.name,
+      area: row.area || "",
+      region: row.region || "Klang Valley",
+      sportId: String(row.sport_id),
+      sport: sport ? sport.name : "Unknown sport",
+      latitude: row.latitude != null ? Number(row.latitude) : null,
+      longitude: row.longitude != null ? Number(row.longitude) : null,
+      active: Boolean(row.is_active),
+    };
+  });
+  state.errors.venues = "";
+  state.loaded.venues = true;
+}
+
+export async function saveVenueRecord(editingId, input) {
+  const sport = state.categories.find((s) => s.name === input.sport);
+  if (!sport) return { error: "Choose a valid sport category." };
+  if (!input.name) return { error: "Enter a venue name." };
+  const lat = input.latitude === "" || input.latitude == null ? null : Number(input.latitude);
+  const lng = input.longitude === "" || input.longitude == null ? null : Number(input.longitude);
+  if ((lat != null && (Number.isNaN(lat) || lat < -90 || lat > 90)) || (lng != null && (Number.isNaN(lng) || lng < -180 || lng > 180))) {
+    return { error: "Enter valid latitude (-90 to 90) and longitude (-180 to 180)." };
+  }
+  if ((lat == null) !== (lng == null)) {
+    return { error: "Provide both latitude and longitude, or leave both blank." };
+  }
+  if (state.mode === "demo") {
+    const record = {
+      id: editingId || "demo-venue-" + Date.now(),
+      name: input.name,
+      area: input.area || "",
+      region: input.region || "Klang Valley",
+      sportId: sport.id,
+      sport: sport.name,
+      latitude: lat,
+      longitude: lng,
+      active: editingId ? Boolean(state.venues.find((v) => v.id === editingId)?.active ?? true) : true,
+    };
+    state.venues = editingId
+      ? state.venues.map((v) => (v.id === editingId ? record : v))
+      : [...state.venues, record];
+    saveStorage(STORAGE_KEYS.venues, state.venues);
+    return { error: null };
+  }
+  const payload = {
+    name: input.name,
+    area: input.area || "",
+    region: input.region || "Klang Valley",
+    sport_id: Number(sport.id),
+    latitude: lat,
+    longitude: lng,
+  };
+  const result = editingId
+    ? await supabase.from("venues").update(payload).eq("id", Number(editingId))
+    : await supabase.from("venues").insert({ ...payload, is_active: true });
+  if (result.error) return { error: result.error.message };
+  await loadVenues();
+  return { error: null };
+}
+
+export async function toggleVenueActive(id) {
+  const item = state.venues.find((v) => v.id === id);
+  if (!item) return { error: "Venue not found." };
+  const nextActive = !item.active;
+  if (state.mode === "demo") {
+    item.active = nextActive;
+    saveStorage(STORAGE_KEYS.venues, state.venues);
+    return { error: null, item };
+  }
+  const { error } = await supabase
+    .from("venues")
+    .update({ is_active: nextActive })
+    .eq("id", Number(item.id));
+  if (error) return { error: error.message };
+  item.active = nextActive;
   return { error: null, item };
 }
 
